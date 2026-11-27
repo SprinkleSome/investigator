@@ -1,0 +1,4042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#090705">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dossier">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Investigator Generator – Call of Cthulhu 7e</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Spectral:wght@400;600&family=Special+Elite&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#ece5d3;
+  --card:#f6f1e3;
+  --ink:#1d2622;
+  --mute:#5d6a63;
+  --acc:#2f6b5c;
+  --blood:#9a2f29;
+  --line:#c9bfa5;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    --bg:#0d1411;
+    --card:#16201c;
+    --ink:#e6e0cc;
+    --mute:#92a097;
+    --acc:#6fb3a1;
+    --blood:#d4655d;
+    --line:#2b3a34;
+  }
+}
+:root[data-theme=dark] {
+  --bg:#0d1411;
+  --card:#16201c;
+  --ink:#e6e0cc;
+  --mute:#92a097;
+  --acc:#6fb3a1;
+  --blood:#d4655d;
+  --line:#2b3a34;
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.5 Spectral,
+    Georgia,
+    serif;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 14px 14px 90px;
+}
+h1,
+h2,
+h3 {
+  font-family:
+    "IM Fell English",
+    Georgia,
+    serif;
+  font-weight: 400;
+  margin: 0;
+}
+h1 {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.sub {
+  color: var(--mute);
+  margin: 2px 0 14px;
+  font-style: italic;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+nav button {
+  flex: 1;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: var(--ink);
+}
+button {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+button.on,
+button.pri {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+button.bad {
+  color: var(--blood);
+  border-color: var(--blood);
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+.opts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.opts label {
+  display: flex;
+  flex-direction: column;
+  font-size: .85rem;
+  color: var(--mute);
+  gap: 3px;
+}
+select,
+input {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  width: 100%;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+.row > * {
+  flex: 1;
+}
+.sheet {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin-top: 10px;
+}
+.sheet h2 {
+  font-size: 1.7rem;
+}
+.meta {
+  color: var(--mute);
+  margin-bottom: 10px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+.stat {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 4px;
+  text-align: center;
+  background: var(--bg);
+}
+.stat b {
+  display: block;
+  font-size: 1.25rem;
+  font-family:
+    "IM Fell English",
+    Georgia,
+    serif;
+}
+.stat span {
+  font-size: .78rem;
+  color: var(--mute);
+}
+.stat small {
+  display: block;
+  font-size: .7rem;
+  color: var(--mute);
+}
+.stat.roll {
+  cursor: pointer;
+}
+h3 {
+  font-size: 1.2rem;
+  margin: 16px 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+.skills {
+  columns: 2;
+  column-gap: 14px;
+}
+.sk {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 2px;
+  border-bottom: 1px dotted var(--line);
+  cursor: pointer;
+  break-inside: avoid;
+  font-size: .95rem;
+}
+.sk i {
+  font-style: normal;
+  color: var(--acc);
+  font-weight: 600;
+}
+.back p {
+  margin: 3px 0;
+  font-size: .95rem;
+}
+.back em {
+  color: var(--mute);
+}
+.lib-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.empty {
+  color: var(--mute);
+  text-align: center;
+  padding: 30px 10px;
+}
+#toast {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  max-width: 616px;
+  margin: 0 auto;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: none;
+  z-index: 5;
+}
+#toast.show {
+  display: block;
+}
+.trk {
+  padding: 8px 4px;
+}
+.trk b small {
+  display: inline;
+  font-size: .8rem;
+}
+.trk div {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 4px;
+}
+.trk button {
+  padding: 2px 12px;
+  font-size: 1.1rem;
+}
+.chips,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.tools > * {
+  flex: 1 1 auto;
+  width: auto;
+}
+.chip {
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: .85rem;
+}
+.chip.on {
+  background: var(--blood);
+  border-color: var(--blood);
+  color: #fff;
+}
+.sk small {
+  color: var(--mute);
+  font-weight: 400;
+  margin-left: 5px;
+  font-size: .75rem;
+}
+textarea {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  font: inherit;
+  color: var(--ink);
+}
+button:disabled {
+  opacity: .4;
+}
+:root:root:root {
+  --bg:#070b09;
+  --card:#0e1613;
+  --ink:#d8d1ba;
+  --mute:#7e8e85;
+  --acc:#79a58a;
+  --blood:#b3392f;
+  --line:#26362f;
+}
+body {
+  background:
+    radial-gradient(
+      ellipse 80% 50% at 50% 0,
+      #17271f 0,
+      transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 55%,
+      #000 135%);
+  z-index: 1;
+}
+h1 {
+  text-align: center;
+  font-size: 2.3rem;
+  letter-spacing: .04em;
+  color: var(--acc);
+  text-shadow: 0 0 18px #3f7a5e99;
+}
+h1::after {
+  content: "";
+  display: block;
+  height: 1px;
+  margin: 8px auto 0;
+  width: 70%;
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      var(--acc),
+      transparent);
+}
+.sub {
+  text-align: center;
+}
+.sheet {
+  background:
+    linear-gradient(
+      180deg,
+      #111c18,
+      var(--card));
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 4px var(--line),
+    0 10px 30px rgba(0, 0, 0, .667);
+}
+h3 {
+  color: var(--acc);
+  letter-spacing: .04em;
+}
+button.pri,
+button.on {
+  background: #2b5646;
+  border-color: var(--acc);
+  box-shadow: 0 0 12px rgba(63, 122, 94, .333);
+}
+.stat {
+  background: #0a110e;
+}
+.chip.on {
+  box-shadow: 0 0 10px rgba(179, 57, 47, .533);
+}
+.die {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font:
+    1.7rem "IM Fell English",
+    Georgia,
+    serif;
+  border: 2px solid var(--bg);
+  border-radius: 12px;
+  animation: tumble .75s linear;
+}
+@keyframes tumble {
+  from {
+    transform: rotate(0) scale(.5);
+  }
+  to {
+    transform: rotate(900deg) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .die {
+    animation: none;
+  }
+}
+.slide {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 0 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.slide button {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  font-size: .9rem;
+}
+.gi {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px dotted var(--line);
+  padding: 6px 0;
+}
+.gi .tools {
+  margin: 0;
+  flex: 0 0 auto;
+}
+.gi button {
+  padding: 6px 10px;
+  font-size: .85rem;
+}
+.gi small {
+  color: var(--mute);
+}
+#mm {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, .733);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9;
+  padding: 16px;
+}
+#mm[hidden] {
+  display: none;
+}
+#mm .box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  width: 100%;
+  max-width: 380px;
+  max-height: 85vh;
+  overflow: auto;
+}
+#mm p {
+  margin: 0 0 10px;
+}
+.pt {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.pt svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+.pt .pi {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  bottom: 20px;
+  left: 20px;
+  border-radius: 50%;
+  background: #0a110e center/cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: var(--mute);
+  border: 1px solid var(--line);
+}
+.pt.low svg {
+  animation: beat 1.2s ease-in-out infinite;
+}
+.pt.mad .pi {
+  animation: flick 4s steps(1) infinite;
+}
+@keyframes beat {
+  50% {
+    opacity: .45;
+  }
+}
+@keyframes flick {
+  0%, 92%, 100% {
+    opacity: 1;
+  }
+  94% {
+    opacity: .55;
+    transform: translateX(1px);
+  }
+  96% {
+    opacity: .8;
+    transform: translateX(-1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt.low svg,
+  .pt.mad .pi {
+    animation: none;
+  }
+}
+details {
+  margin: 10px 0;
+}
+summary {
+  cursor: pointer;
+  color: var(--acc);
+}
+details p {
+  margin: 4px 0;
+  font-size: .9rem;
+}
+.stat {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"), linear-gradient(#e6dbbf, #d5c9a8);
+  color: #2a2418;
+  border-color: #9a8d6b;
+  box-shadow: inset 0 0 14px rgba(138, 122, 82, .25), 0 2px 0 rgba(0, 0, 0, .467);
+}
+.stat b {
+  font-family:
+    "Special Elite",
+    "IM Fell English",
+    Georgia,
+    serif;
+  color: #2a2418;
+}
+.stat span,
+.stat small {
+  color: #5e5238;
+}
+.stat button {
+  background: #cbbf9c;
+  color: #2a2418;
+  border-color: #8a7a52;
+}
+h3 {
+  font-family:
+    "Special Elite",
+    Georgia,
+    serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: .95rem;
+}
+.sk {
+  font-family:
+    "Special Elite",
+    Georgia,
+    serif;
+  font-size: .88rem;
+}
+.chip.on {
+  background: transparent;
+  border: 2px solid var(--blood);
+  color: var(--blood);
+  font-family:
+    "Special Elite",
+    Georgia,
+    serif;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  transform: rotate(-3deg);
+  box-shadow: none;
+}
+.chip:nth-child(even).on {
+  transform: rotate(2deg);
+}
+.sheet {
+  position: relative;
+}
+.sheet::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: 26px;
+  width: 14px;
+  height: 40px;
+  border: 2px solid #aab3ad;
+  border-radius: 8px;
+  transform: rotate(6deg);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .267);
+}
+.dice {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: 8px 0;
+}
+.dice button {
+  padding: 8px 0;
+}
+#fx,
+#fs {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+}
+#fx {
+  z-index: 2;
+}
+#fs {
+  z-index: 3;
+}
+#fx.low {
+  box-shadow: inset 0 0 90px 8px rgba(179, 57, 47, .15);
+}
+#fx.dying {
+  animation: thump 1s ease-in-out infinite;
+}
+@keyframes thump {
+  0%, 100% {
+    box-shadow: inset 0 0 90px 8px rgba(179, 57, 47, .12);
+  }
+  15% {
+    box-shadow: inset 0 0 130px 25px rgba(179, 57, 47, .28);
+  }
+  30% {
+    box-shadow: inset 0 0 90px 8px rgba(179, 57, 47, .15);
+  }
+  45% {
+    box-shadow: inset 0 0 120px 20px rgba(179, 57, 47, .22);
+  }
+}
+#fs.static {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: stat 1s steps(8) both;
+}
+@keyframes stat {
+  0% {
+    opacity: .6;
+    background-position: 0 0;
+  }
+  25% {
+    opacity: .35;
+    background-position: 40px 15px;
+  }
+  50% {
+    opacity: .5;
+    background-position: -20px 60px;
+  }
+  75% {
+    opacity: .25;
+    background-position: 30px -30px;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+body.shake {
+  animation: shake .5s;
+}
+@keyframes shake {
+  0%, 100% {
+    transform: none;
+  }
+  20% {
+    transform: translate(-6px, 3px);
+  }
+  40% {
+    transform: translate(6px, -3px);
+  }
+  60% {
+    transform: translate(-4px, -2px);
+  }
+  80% {
+    transform: translate(4px, 2px);
+  }
+}
+.pt.dy svg {
+  animation: beat .8s ease-in-out infinite;
+}
+.pt.insane .pi {
+  border: 3px dashed #7a6fb0;
+  box-shadow: 0 0 14px rgba(122, 111, 176, .6);
+}
+.skull {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  background: var(--bg);
+  border: 1px solid var(--blood);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #fx.dying,
+  #fs.static,
+  body.shake,
+  .pt.dy svg {
+    animation: none;
+  }
+}
+body {
+  font-size: 17px;
+}
+:root:root:root {
+  --mute:#9aa89f;
+}
+button {
+  min-height: 42px;
+}
+.trk button,
+.gi button,
+.dice button,
+.slide button {
+  min-height: 0;
+}
+.sk {
+  font-family:
+    Spectral,
+    Georgia,
+    serif;
+  font-size: 1rem;
+}
+.sk i {
+  font-weight: 600;
+}
+.sk small {
+  font-size: .8rem;
+}
+.stat b {
+  font-size: 1.45rem;
+}
+.stat span {
+  font-size: .85rem;
+}
+.stat small {
+  font-size: .8rem;
+}
+h3 {
+  font-size: 1.05rem;
+}
+.chip.on {
+  font-size: .95rem;
+}
+.meta {
+  font-size: 1rem;
+}
+@media (max-width: 520px) {
+  .skills {
+    columns: 1;
+  }
+  .grid {
+    gap: 6px;
+  }
+}
+:root:root:root {
+  --bg:#14100c;
+  --card:#211a13;
+  --ink:#eadfc3;
+  --mute:#b3a58a;
+  --acc:#d2a24f;
+  --blood:#c2453a;
+  --line:#3d3123;
+}
+body {
+  background:
+    radial-gradient(
+      ellipse 60% 45% at 88% -5%,
+      #5e3f1c99 0,
+      transparent 70%),
+    repeating-linear-gradient(
+      92deg,
+      #ffffff06 0 2px,
+      transparent 2px 8px),
+    var(--bg);
+  background-attachment: fixed;
+}
+h1 {
+  text-shadow: 0 0 18px #d2a24f55;
+}
+button.pri,
+button.on {
+  background: #7a5a1e;
+  border-color: #5a4010;
+  color: #fff;
+  box-shadow: none;
+}
+.sheet {
+  --ink:#2a2418;
+  --mute:#6a5c42;
+  --line:#b8a97f;
+  --card:#f1e9d0;
+  --acc:#7a5a1e;
+  --blood:#9b2d24;
+  color: var(--ink);
+  border: 1px solid #bfae80;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .733);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.1'/%3E%3C/svg%3E"),
+    radial-gradient(
+      circle at 90% 9%,
+      transparent 30px,
+      rgba(110, 70, 30, .2) 32px,
+      rgba(110, 70, 30, .1) 36px,
+      transparent 38px),
+    radial-gradient(
+      circle at 5% 96%,
+      rgba(25, 25, 50, .15) 0 7px,
+      transparent 8px),
+    linear-gradient(#e6dbbf, #dccfae);
+}
+.sheet::before {
+  border-color: #c9a65a;
+}
+.sheet::after {
+  content: "";
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  bottom: -9px;
+  height: 9px;
+  background:
+    linear-gradient(
+      -45deg,
+      transparent 75%,
+      #dccfae 75%),
+    linear-gradient(
+      45deg,
+      transparent 75%,
+      #dccfae 75%);
+  background-size: 14px 14px;
+}
+.sheet h2 {
+  font-family:
+    Caveat,
+    "IM Fell English",
+    cursive;
+  font-size: 2.3rem;
+  font-weight: 600;
+  line-height: 1;
+}
+h3 {
+  border-bottom: 1px solid rgba(155, 45, 36, .55);
+  position: relative;
+}
+h3::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b83a2e;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+}
+#nt {
+  background: #f2e07c;
+  color: #3a2f10;
+  font: 600 1.3rem/1.3 Caveat, cursive;
+  border: 0;
+  box-shadow: 2px 4px 8px rgba(0, 0, 0, .333);
+  transform: rotate(-.6deg);
+  padding: 12px;
+}
+.gi {
+  background: #f6efd9;
+  border: 1px solid #cdbf93;
+  border-radius: 3px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  box-shadow: 1px 2px 4px rgba(0, 0, 0, .2);
+}
+.lib-item {
+  position: relative;
+  padding-left: 46px;
+  background: linear-gradient(#e6dbbf, #d9ccaa);
+  color: #2a2418;
+  border-color: #b8a97f;
+  border-radius: 3px;
+  box-shadow: 1px 3px 6px rgba(0, 0, 0, .4);
+}
+.lib-item small {
+  color: #6a5c42;
+}
+.lib-item button {
+  background: #efe5c8;
+  color: #9b2d24;
+  border-color: #9b2d24;
+}
+.lib-item::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 2px 3px #000;
+}
+.pt.polaroid {
+  width: 160px;
+  height: 190px;
+  border-radius: 2px;
+  background: #f3ecd9;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .667);
+  transform: rotate(-2deg);
+}
+.pt.polaroid svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.pt.polaroid .pi {
+  inset: auto;
+  left: 18px;
+  right: 18px;
+  top: 18px;
+  height: 118px;
+  border-radius: 0;
+  border: 1px solid #0003;
+}
+.pt.polaroid.insane .pi {
+  border: 3px dashed #5b4f95;
+  box-shadow: 0 0 12px rgba(91, 79, 149, .6);
+}
+.pt .cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  font: 600 1.3rem Caveat, cursive;
+  color: #2a2418;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 14px;
+}
+.tape {
+  position: absolute;
+  top: -9px;
+  width: 48px;
+  height: 18px;
+  background: rgba(222, 206, 150, .8);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .333);
+}
+.tape.t1 {
+  left: -12px;
+  transform: rotate(-38deg);
+}
+.tape.t2 {
+  right: -12px;
+  transform: rotate(38deg);
+}
+.pt.polaroid .skull {
+  right: 8px;
+  bottom: 44px;
+}
+.marg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  overflow: hidden;
+  font: 600 1.5rem Caveat, cursive;
+  color: rgba(130, 30, 25, .4);
+}
+.marg span {
+  position: absolute;
+  opacity: 0;
+  transition: opacity 1.5s;
+}
+.marg .m1 {
+  right: 14px;
+  top: 230px;
+}
+.marg .m2 {
+  left: 14px;
+  bottom: 90px;
+}
+.marg .m3 {
+  right: 18px;
+  bottom: 14px;
+  font-size: 2rem;
+}
+.san1 .m1,
+.san2 .m2,
+.san3 .m3 {
+  opacity: 1;
+}
+.san3 .sk:nth-child(4n+1) span {
+  text-decoration: line-through;
+  -webkit-text-decoration-color: #a8372c;
+  text-decoration-color: #a8372c;
+}
+.san3 h2 {
+  animation: jit 3s steps(1) infinite;
+}
+@keyframes jit {
+  0%, 90%, 100% {
+    transform: none;
+  }
+  93% {
+    transform: translateX(2px) skewX(-4deg);
+  }
+  96% {
+    transform: translateX(-2px);
+  }
+}
+.die {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font:
+    2rem "Special Elite",
+    Georgia,
+    serif;
+  color: #2a2418;
+  background: linear-gradient(#f3ecd9, #d9ccaa);
+  border: 0;
+  border-radius: 0;
+  -webkit-clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  animation: tumble .9s ease-out;
+}
+.die.set {
+  font-size: 2.3rem;
+  animation: land .4s ease-out;
+}
+@keyframes tumble {
+  from {
+    transform: rotate(0) scale(.5);
+  }
+  to {
+    transform: rotate(1080deg) scale(1);
+  }
+}
+@keyframes land {
+  0% {
+    transform: scale(1.5);
+  }
+  60% {
+    transform: scale(.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+#dth {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 8;
+  background: rgba(6, 4, 3, .84);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#dth[hidden] {
+  display: none;
+}
+#dth .dc {
+  background: linear-gradient(#e6dbbf, #d6c8a4);
+  color: #2a2418;
+  border-radius: 3px;
+  padding: 22px 20px;
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 20px 50px #000;
+  transform: rotate(-1.5deg);
+}
+#dth .dh {
+  font: .8rem "Special Elite", serif;
+  letter-spacing: .3em;
+  color: #6a5c42;
+}
+#dth .dn {
+  font: 600 2.3rem Caveat, cursive;
+  line-height: 1.1;
+}
+#dth .dm {
+  color: #6a5c42;
+  margin-bottom: 12px;
+}
+#dth .ds {
+  display: inline-block;
+  font: 2.2rem "Special Elite", serif;
+  letter-spacing: .12em;
+  color: #a8372c;
+  border: 4px double #a8372c;
+  padding: 4px 14px;
+  margin: 6px 0 12px;
+  animation: slam .5s ease-in both;
+}
+#dth .ds.dying {
+  color: #8a5a14;
+  border-color: #8a5a14;
+}
+#dth .ds.down {
+  color: #4b5a63;
+  border-color: #4b5a63;
+}
+#dth p {
+  margin: 0 0 10px;
+}
+#dth small {
+  color: #6a5c42;
+}
+@keyframes slam {
+  0% {
+    transform: scale(2.6) rotate(-8deg);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(.94) rotate(-8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-8deg);
+  }
+}
+#fx.zero {
+  background: rgba(0, 0, 0, .5);
+}
+#fx.dead {
+  background: rgba(0, 0, 0, .68);
+}
+body.deadbody .sheet {
+  filter: grayscale(.9) brightness(.82);
+}
+@media (prefers-reduced-motion: reduce) {
+  .die,
+  .san3 h2,
+  #dth .ds {
+    animation: none;
+  }
+}
+:root:root:root {
+  --bg:#090705;
+  --card:#18120d;
+  --line:#2f2418;
+}
+body {
+  background:
+    radial-gradient(
+      ellipse 55% 40% at 88% -5%,
+      #3a2810aa 0,
+      transparent 70%),
+    repeating-linear-gradient(
+      92deg,
+      #ffffff04 0 2px,
+      transparent 2px 8px),
+    var(--bg);
+  background-attachment: fixed;
+}
+body::after {
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 40%,
+      #000 125%);
+}
+.sheet {
+  margin-top: 34px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .733), inset 0 0 70px rgba(90, 60, 20, .4);
+}
+.ftab {
+  position: absolute;
+  top: -27px;
+  left: 16px;
+  padding: 4px 14px 2px;
+  background: #c8aa6a;
+  color: #3a2a10;
+  font: .85rem "Special Elite", serif;
+  letter-spacing: .12em;
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 -2px 4px rgba(0, 0, 0, .333);
+}
+.cstamp {
+  position: absolute;
+  top: 96px;
+  right: 8px;
+  transform: rotate(12deg);
+  border: 3px double rgba(168, 55, 44, .85);
+  color: rgba(168, 55, 44, .85);
+  font: .95rem "Special Elite", serif;
+  letter-spacing: .15em;
+  padding: 2px 8px;
+  pointer-events: none;
+}
+.marg::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background:
+    radial-gradient(
+      circle at 8% 14%,
+      rgba(110, 15, 12, .55) 0 5px,
+      transparent 6px),
+    radial-gradient(
+      circle at 11% 19%,
+      rgba(110, 15, 12, .5) 0 3px,
+      transparent 4px),
+    radial-gradient(
+      circle at 6% 22%,
+      rgba(110, 15, 12, .45) 0 2px,
+      transparent 3px),
+    radial-gradient(
+      circle at 15% 12%,
+      rgba(110, 15, 12, .4) 0 2px,
+      transparent 3px),
+    radial-gradient(
+      circle at 9% 28%,
+      rgba(110, 15, 12, .35) 0 1.5px,
+      transparent 2.5px);
+}
+.marg::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  bottom: 60px;
+  width: 70px;
+  height: 90px;
+  opacity: .13;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 90'%3E%3Cg fill='none' stroke='%23000' stroke-width='2'%3E%3Cellipse cx='35' cy='45' rx='8' ry='12'/%3E%3Cellipse cx='35' cy='45' rx='14' ry='20'/%3E%3Cellipse cx='35' cy='45' rx='20' ry='28'/%3E%3Cellipse cx='35' cy='45' rx='26' ry='36'/%3E%3Cellipse cx='35' cy='45' rx='31' ry='42'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+}
+#d3 {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(0, 0, 0, .5),
+      rgba(0, 0, 0, .82));
+}
+#d3[hidden] {
+  display: none;
+}
+#d3 canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#mm canvas {
+  max-width: 300px;
+}
+.san3 .sk span {
+  text-decoration: none !important;
+}
+.bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  position: -webkit-sticky;
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 4;
+  background: linear-gradient(var(--bg) 80%, transparent);
+  padding: 6px 0;
+}
+.ic {
+  min-width: 50px;
+  padding: 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  font-size: 1.3rem;
+}
+.ic small {
+  font-size: .66rem;
+  color: var(--mute);
+}
+.ic.on small {
+  color: #fff;
+}
+.trk {
+  position: relative;
+}
+.trk.roll {
+  cursor: pointer;
+}
+.lib-item.kia {
+  filter: grayscale(.8);
+  opacity: .85;
+}
+.kia-stamp {
+  display: inline-block;
+  margin-left: 8px;
+  border: 2px double #9b2d24;
+  color: #9b2d24;
+  font: .8rem "Special Elite", serif;
+  letter-spacing: .12em;
+  padding: 0 6px;
+  transform: rotate(-6deg);
+}
+.warn {
+  background: #7a1d16;
+  color: #fff;
+  padding: 10px 12px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  font-size: .95rem;
+}
+.warn button {
+  margin-top: 6px;
+  min-height: 0;
+  padding: 4px 10px;
+}
+.about {
+  padding-left: 18px;
+  margin: 6px 0;
+}
+.about li {
+  margin: 5px 0;
+}
+.note-bk {
+  background: #f1e9d0;
+  color: #2a2418;
+  border: 1px solid #b8a97f;
+  border-radius: 3px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  font-size: .95rem;
+}
+#out .sk {
+  cursor: default;
+}
+.trk b {
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.trk button {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  -moz-user-select: -moz-none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#dlg {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, .55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9;
+  padding: 16px;
+}
+#dlg[hidden] {
+  display: none;
+}
+#dlg .box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  width: 100%;
+  max-width: 360px;
+}
+#dlg p {
+  margin: 0 0 10px;
+}
+#rp {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  max-width: 616px;
+  margin: 0 auto;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: none;
+  z-index: 6;
+}
+@media (max-width: 420px) {
+  .skills {
+    columns: 1;
+  }
+}
+</style>
+</head>
+<body>
+<h1>The Investigator’s Dossier</h1>
+<p class="sub">Call of Cthulhu 7th Edition · quick characters for the table</p>
+<nav><button id="tG" class="on">Generator</button><button id="tL">Library (<span id="cnt">0</span>)</button></nav>
+<section id="vG">
+<div class="opts">
+<label>Occupation<select id="oc"></select></label>
+<label>Age (blank = random)<input id="ag" type="number" min="15" max="89" inputmode="numeric" placeholder="15–89"></label>
+<label>Name style<select id="gn"><option value="">Any</option><option value="m">Masculine</option><option value="f">Feminine</option></select></label>
+</div>
+<div class="row" style="margin-top:0"><button class="pri" id="go">Roll random</button><button id="mk">Build manually</button></div>
+<div id="out"></div>
+</section>
+<section id="vL" hidden><div id="lib"></div><div id="det"></div></section>
+<div id="toast" role="status"></div>
+<script>
+window.__cocOk=false;window.__cocErr='';
+window.addEventListener('error',function(e){if(!window.__cocErr)window.__cocErr=(e.message||'error')+(e.lineno?' (line '+e.lineno+')':'')});
+if(!Object.fromEntries)Object.fromEntries=function(it){var o={};Array.prototype.forEach.call(it,function(p){o[p[0]]=p[1]});return o};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var __defProp = Object.defineProperty;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+const $ = (s) => document.querySelector(s);
+const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (a) => a[r(0, a.length - 1)];
+const d = (n, k = 1) => {
+  let t = 0;
+  for (let i = 0; i < k; i++) t += r(1, n);
+  return t;
+};
+const SOC = ["Charm", "Fast Talk", "Intimidate", "Persuade"];
+const ACA = ["Anthropology", "Archaeology", "History", "Occult", "Law", "Library Use", "Language (Latin)", "Science (Biology)"];
+const BASE = { "Accounting": 5, "Anthropology": 1, "Appraise": 5, "Archaeology": 1, "Art/Craft (Photography)": 5, "Art/Craft (Acting)": 5, "Charm": 15, "Climb": 20, "Disguise": 5, "Drive Auto": 20, "Fast Talk": 5, "Fighting (Brawl)": 25, "Firearms (Handgun)": 20, "Firearms (Rifle/Shotgun)": 25, "First Aid": 30, "History": 5, "Intimidate": 15, "Jump": 20, "Language (Latin)": 1, "Law": 5, "Library Use": 20, "Listen": 20, "Locksmith": 1, "Mechanical Repair": 10, "Medicine": 1, "Navigate": 10, "Occult": 5, "Persuade": 10, "Psychology": 10, "Science (Biology)": 1, "Science (Pharmacy)": 1, "Sleight of Hand": 10, "Spot Hidden": 25, "Stealth": 20, "Survival": 10, "Swim": 20, "Throw": 20, "Track": 10 };
+Object.assign(BASE, { "Animal Handling": 5, "Art/Craft (Literature)": 5, "Art/Craft (Technical Drawing)": 5, "Art/Craft (Painting)": 5, "Art/Craft (Other)": 5, "Electrical Repair": 10, "Fighting (Sword)": 20, "Fighting (Axe)": 15, "Fighting (Spear)": 20, "Firearms (SMG)": 15, "Firearms (Machine Gun)": 10, "Language (Other)": 1, "Language (French)": 1, "Language (German)": 1, "Natural World": 10, "Operate Heavy Machinery": 1, "Pilot (Aircraft)": 1, "Pilot (Boat)": 1, "Psychoanalysis": 1, "Ride": 5, "Science (Chemistry)": 1, "Science (Physics)": 1, "Science (Engineering)": 1, "Science (Astronomy)": 1, "Science (Geology)": 1, "Science (Botany)": 1, "Science (Other)": 1 });
+const OCC = {
+  "Antiquarian": { p: ["EDU"], cr: [30, 70], sk: ["Appraise", "Art/Craft (Acting)", "History", "Library Use", "Language (Latin)", "Spot Hidden", "@soc", "@aca"] },
+  "Doctor": { p: ["EDU"], cr: [30, 80], sk: ["First Aid", "Language (Latin)", "Medicine", "Psychology", "Science (Biology)", "Science (Pharmacy)", "@aca", "@aca"] },
+  "Journalist": { p: ["EDU"], cr: [9, 30], sk: ["Art/Craft (Photography)", "History", "Library Use", "Psychology", "Persuade", "Listen", "@soc", "@aca"] },
+  "Police Detective": { p: ["EDU", "DEX", "STR"], cr: [20, 50], sk: ["Art/Craft (Acting)", "Firearms (Handgun)", "Law", "Listen", "Psychology", "Spot Hidden", "@soc", "Track"] },
+  "Private Investigator": { p: ["EDU", "DEX", "STR"], cr: [9, 30], sk: ["Art/Craft (Photography)", "Disguise", "Law", "Library Use", "Psychology", "Spot Hidden", "Locksmith", "@soc"] },
+  "Professor": { p: ["EDU"], cr: [20, 70], sk: ["Library Use", "Language (Latin)", "Psychology", "@aca", "@aca", "@aca", "@aca", "Persuade"] },
+  "Criminal": { p: ["EDU", "DEX", "STR"], cr: [5, 65], sk: ["Locksmith", "Stealth", "Spot Hidden", "Psychology", "Fast Talk", "Sleight of Hand", "Appraise", "Fighting (Brawl)"] },
+  "Soldier": { p: ["EDU", "DEX", "STR"], cr: [9, 30], sk: ["Climb", "Swim", "Fighting (Brawl)", "Firearms (Rifle/Shotgun)", "Stealth", "Survival", "First Aid", "Intimidate"] },
+  "Clergy": { p: ["EDU"], cr: [9, 60], sk: ["Accounting", "History", "Library Use", "Listen", "Language (Latin)", "Psychology", "@soc", "Persuade"] }
+};
+Object.assign(OCC, {
+  "Author": { p: ["EDU"], cr: [9, 30], sk: ["Art/Craft (Literature)", "History", "Library Use", "Language (Other)", "Psychology", "Persuade", "@aca", "@soc"] },
+  "Librarian": { p: ["EDU"], cr: [9, 35], sk: ["Accounting", "Library Use", "Language (Other)", "@aca", "@aca", "Psychology", "Spot Hidden", "Listen"] },
+  "Nurse": { p: ["EDU"], cr: [9, 30], sk: ["First Aid", "Listen", "Medicine", "Psychology", "Science (Biology)", "Persuade", "Spot Hidden", "@soc"] },
+  "Engineer": { p: ["EDU"], cr: [30, 60], sk: ["Art/Craft (Technical Drawing)", "Electrical Repair", "Library Use", "Mechanical Repair", "Operate Heavy Machinery", "Science (Engineering)", "Science (Physics)", "Persuade"] },
+  "Dilettante": { p: ["EDU", "APP", "APP"], cr: [50, 99], sk: ["Art/Craft (Painting)", "Firearms (Handgun)", "Language (Other)", "Ride", "Charm", "Fast Talk", "Appraise", "Drive Auto"] },
+  "Artist": { p: ["EDU", "POW", "DEX"], cr: [9, 50], sk: ["Art/Craft (Painting)", "History", "Language (Other)", "Natural World", "Psychology", "Spot Hidden", "Charm", "Persuade"] }
+});
+const MN = ["Arthur", "Edmund", "Harlan", "Walter", "Thaddeus", "Silas", "Conrad", "Julian", "Roscoe", "Ezra", "Nathaniel", "Victor"];
+const FN = ["Eleanor", "Margaret", "Beatrice", "Josephine", "Adelaide", "Winifred", "Clara", "Violet", "Odette", "Harriet", "Lillian", "Ruth"];
+const LN = ["Whitcombe", "Ashgrove", "Pembroke", "Calloway", "Hartwell", "Blackwood", "Fairbanks", "Thorne", "Marlowe", "Kingsley", "Delacroix", "Wrenfield", "Quill", "Sutherland"];
+const BK = {
+  "Ideology": ["Devout faith", "Science above all", "Cynical realist", "Staunch humanist", "Believes in fate", "Trusts no institution"],
+  "Significant person": ["A sibling who vanished", "An old professor", "A estranged spouse", "A war comrade", "A childhood friend", "A parent in poor health"],
+  "Treasured possession": ["A pocket watch", "A battered journal", "A silver locket", "A service revolver", "A signed first edition", "A brass compass"],
+  "Trait": ["Obsessive curiosity", "Quick to anger", "Gambler\u2019s streak", "Haunted by dreams", "Overly polite", "Loyal to a fault"]
+};
+function build(s) {
+  return s < 65 ? [-2, "-2"] : s < 85 ? [-1, "-1"] : s < 125 ? [0, "0"] : s < 165 ? [1, "+1d4"] : [2, "+1d6"];
+}
+function shave(c, keys, t) {
+  let n = 0;
+  while (t > 0 && n++ < 300) {
+    const k = pick(keys);
+    if (c[k] > 5) {
+      c[k] -= 5;
+      t -= 5;
+    }
+  }
+}
+function spend(sk, pts, names, cap) {
+  names = [...names];
+  while (pts > 0 && names.length) {
+    const i = r(0, names.length - 1), n = names[i];
+    let a = Math.min(pts, pick([5, 10, 10, 15]));
+    a = Math.min(a, cap - sk[n]);
+    if (a <= 0) {
+      names.splice(i, 1);
+      continue;
+    }
+    sk[n] += a;
+    pts -= a;
+  }
+}
+function gen() {
+  const c = {}, age0 = parseInt($("#ag").value);
+  const age = age0 >= 15 && age0 <= 89 ? age0 : r(18, 65);
+  ["STR", "CON", "DEX", "APP", "POW"].forEach((k) => c[k] = d(6, 3) * 5);
+  ["SIZ", "INT", "EDU"].forEach((k) => c[k] = (d(6, 2) + 6) * 5);
+  let luck = d(6, 3) * 5, checks = 1, mv = 0;
+  if (age < 20) {
+    shave(c, ["STR", "SIZ"], 5);
+    c.EDU -= 5;
+    luck = Math.max(luck, d(6, 3) * 5);
+    checks = 0;
+  } else if (age >= 40) {
+    const T = [[40, 2, 5, 5], [50, 3, 10, 10], [60, 4, 20, 15], [70, 4, 40, 20], [80, 4, 80, 25]];
+    const t = T.filter((x) => age >= x[0]).pop();
+    checks = t[1];
+    shave(c, ["STR", "CON", "DEX"], t[2]);
+    c.APP = Math.max(5, c.APP - t[3]);
+    mv = Math.floor(age / 10) - 3;
+  }
+  const edu0 = c.EDU;
+  for (let i = 0; i < checks; i++) if (d(100) > c.EDU) c.EDU = Math.min(99, c.EDU + d(10));
+  const m = c.DEX > c.SIZ && c.STR > c.SIZ ? 9 : c.DEX < c.SIZ && c.STR < c.SIZ ? 7 : 8;
+  const b = build(c.STR + c.SIZ);
+  const g = $("#gn").value || pick(["m", "f"]);
+  const on = $("#oc").value || pick(Object.keys(OCC)), o = OCC[on];
+  const sk = {};
+  Object.keys(BASE).forEach((k) => sk[k] = BASE[k]);
+  sk["Dodge"] = Math.floor(c.DEX / 2);
+  sk["Own Language"] = c.EDU;
+  sk["Credit Rating"] = 0;
+  let P = o.p.length == 1 ? c.EDU * 4 : c.EDU * 2 + Math.max(c[o.p[1]], c[o.p[2]]) * 2;
+  const crv = Math.min(P, r(o.cr[0], o.cr[1]));
+  sk["Credit Rating"] = crv;
+  const names = [];
+  o.sk.forEach((s) => {
+    let n = s;
+    if (s == "@soc") n = pick(SOC);
+    if (s == "@aca") n = pick(ACA);
+    if (!names.includes(n)) names.push(n);
+  });
+  spend(sk, P - crv, names, 75);
+  spend(sk, c.INT * 2, Object.keys(sk).filter((k) => k != "Credit Rating" && k != "Own Language" && k != "Cthulhu Mythos"), 70);
+  return {
+    id: Date.now() + "" + r(0, 99),
+    name: pick(g == "m" ? MN : FN) + " " + pick(LN),
+    age,
+    occ: on,
+    chars: c,
+    luck,
+    hp: Math.floor((c.SIZ + c.CON) / 10),
+    mp: Math.floor(c.POW / 5),
+    san: c.POW,
+    mov: Math.max(1, m - mv),
+    build: b[0],
+    db: b[1],
+    skills: sk,
+    occNames: names,
+    eduGain: c.EDU - edu0,
+    pts: [P, c.INT * 2],
+    bk: Object.fromEntries(Object.entries(BK).map(([k, v]) => [k, pick(v)]))
+  };
+}
+function sheet(c) {
+  const ch = ["STR", "CON", "SIZ", "DEX", "APP", "INT", "POW", "EDU"].map((k) => `<div class="stat" data-n="${k}" data-v="${c.chars[k]}"><b>${c.chars[k]}</b><span>${k}</span><small>${c.chars[k] >> 1} / ${Math.floor(c.chars[k] / 5)}</small></div>`).join("");
+  const dv = [["HP", c.hp], ["MP", c.mp], ["Sanity", c.san], ["Luck", c.luck], ["Move", c.mov], ["Build", c.build], ["Dmg Bonus", c.db]].map(([l, v]) => `<div class="stat" data-n="${l}" data-v="${v}"><b>${v}</b><span>${l}</span></div>`).join("");
+  const ss = Object.entries(c.skills).filter(([k, v]) => {
+    var _a;
+    return v > ((_a = BASE[k]) != null ? _a : 0) || k == "Credit Rating" && v > 0 || k == "Own Language" || k == "Dodge";
+  }).sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `<div class="sk" data-n="${k}" data-v="${v}"><span>${k}</span><i>${v}</i></div>`).join("");
+  const bk = Object.entries(c.bk).map(([k, v]) => `<p><em>${k}:</em> ${v}</p>`).join("");
+  return `<div class="sheet"><h2>${c.name}</h2><div class="meta">${c.occ}, age ${c.age}</div>
+<div class="grid">${ch}</div><div class="grid">${dv}</div>
+<h3>Skills</h3><div class="skills">${ss}</div>
+<h3>Background</h3><div class="back">${bk}</div></div>`;
+}
+let cur = null;
+function toast(t) {
+  const e = $("#toast");
+  e.textContent = t;
+  e.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => e.classList.remove("show"), 3500);
+}
+function roll(n, v) {
+  const x = d(100);
+  let l;
+  if (n == "Sanity" || n == "Luck" || v == null) {
+  }
+  const f = v < 50 ? x >= 96 : x == 100;
+  l = x == 1 ? "Critical success!" : f ? "Fumble!" : x <= Math.floor(v / 5) ? "Extreme success" : x <= v >> 1 ? "Hard success" : x <= v ? "Success" : "Failure";
+  toast(`${n} ${v} \u2014 rolled ${x}: ${l}`);
+}
+function store() {
+  try {
+    return JSON.parse(localStorage.getItem("coc7:chars") || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+function save(a) {
+  try {
+    localStorage.setItem("coc7:chars", JSON.stringify(a));
+  } catch (e) {
+    toast("Could not save on this device.");
+  }
+  $("#cnt").textContent = store().length;
+}
+function show() {
+  cur = gen();
+  $("#out").innerHTML = sheet(cur) + `<div class="row"><button class="pri" id="sv">Save to library</button><button id="rr">Roll again</button></div>`;
+  $("#sv").onclick = () => {
+    const a = store();
+    if (!a.some((x) => x.id == cur.id)) {
+      a.push(cur);
+      save(a);
+    }
+    toast(cur.name + " saved to your library.");
+  };
+  $("#rr").onclick = show;
+}
+function lib() {
+  const a = store();
+  $("#det").innerHTML = "";
+  $("#lib").hidden = false;
+  $("#lib").innerHTML = a.length ? a.map((c) => `<div class="lib-item" data-id="${c.id}"><span><b>${c.name}</b><br><small>${c.occ}, age ${c.age}</small></span><span>\u203A</span></div>`).join("") : '<div class="empty">No saved investigators yet. Roll one and tap \u201CSave to library\u201D.</div>';
+  $("#lib").querySelectorAll(".lib-item").forEach((el) => el.onclick = () => {
+    const c = a.find((x) => x.id == el.dataset.id);
+    $("#lib").hidden = true;
+    $("#det").innerHTML = `<button id="bk">\u2039 Back to library</button>` + sheet(c) + `<div class="row"><button class="bad" id="del">Delete</button></div>`;
+    $("#bk").onclick = lib;
+    $("#del").onclick = () => {
+      if (confirm("Delete " + c.name + "?")) {
+        save(store().filter((x) => x.id != c.id));
+        lib();
+      }
+    };
+  });
+}
+function tab(g) {
+  $("#vG").hidden = !g;
+  $("#vL").hidden = g;
+  $("#tG").classList.toggle("on", g);
+  $("#tL").classList.toggle("on", !g);
+  if (!g) lib();
+}
+$("#oc").innerHTML = '<option value="">Random</option>' + Object.keys(OCC).map((k) => `<option>${k}</option>`).join("");
+$("#go").onclick = show;
+$("#tG").onclick = () => tab(true);
+$("#tL").onclick = () => tab(false);
+$("#cnt").textContent = store().length;
+document.body.insertAdjacentHTML("beforeend", '<div id="dlg" hidden><div class="box"><p id="dq"></p><input id="di"><div class="row"><button id="dn">Cancel</button><button class="pri" id="dok">OK</button></div></div></div>');
+let dcb = null;
+function ask(q, def, cb, conf) {
+  $("#dq").textContent = q;
+  const i = $("#di");
+  i.style.display = conf ? "none" : "";
+  i.value = def == null ? "" : def;
+  dcb = cb;
+  $("#dlg").hidden = false;
+  if (!conf) setTimeout(() => {
+    i.focus();
+    i.select();
+  }, 50);
+}
+$("#dlg").addEventListener("click", (e) => {
+  if (e.target.id == "dn" || e.target.id == "dlg") {
+    $("#dlg").hidden = true;
+    dcb = null;
+  } else if (e.target.id == "dok") {
+    const f = dcb, v = $("#di").value;
+    $("#dlg").hidden = true;
+    dcb = null;
+    if (f) f(v);
+  }
+});
+$("#di").addEventListener("keydown", (e) => {
+  if (e.key == "Enter") $("#dok").click();
+});
+const FL = ["Major wound", "Unconscious", "Dying", "Temp. insane", "Indef. insane"];
+let pc = null, H = [], last = null, mode = { edit: false, all: false, bp: 0, sl: "" };
+document.body.insertAdjacentHTML("beforeend", '<div id="rp"></div>');
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const ev = (e) => {
+  const m = e.match(/^(\d+)d(\d+)$/i);
+  return m ? d(+m[2], +m[1]) : +e;
+};
+const mx = () => ({ hp: pc.hp, mp: pc.mp, san: 99 - (pc.skills["Cthulhu Mythos"] || 0), luck: 99 });
+function norm(c) {
+  c.cur = c.cur || { hp: c.hp, mp: c.mp, san: c.san, luck: c.luck };
+  c.flags = c.flags || [];
+  c.ticks = c.ticks || {};
+  c.notes = c.notes || "";
+  Object.keys(BASE).forEach((k) => {
+    if (c.skills[k] == null) c.skills[k] = BASE[k];
+  });
+  if (c.skills["Cthulhu Mythos"] == null) c.skills["Cthulhu Mythos"] = 0;
+  return c;
+}
+function persist() {
+  const a = store(), i = a.findIndex((x) => x.id == pc.id);
+  if (i >= 0) {
+    a[i] = pc;
+    save(a);
+  }
+}
+function snap() {
+  H.push(JSON.stringify({ cur: pc.cur, flags: pc.flags, skills: pc.skills, ticks: pc.ticks }));
+  if (H.length > 30) H.shift();
+}
+function msg(h, b = "") {
+  const p = $("#rp");
+  p.innerHTML = "<div>" + h + '</div><div class="tools">' + b + '<button id="x">Close</button></div>';
+  p.style.display = "block";
+}
+function lvl(x, v) {
+  const f = v < 50 ? x >= 96 : x == 100;
+  if (x == 1) return ["Critical success!", 1];
+  if (f) return ["Fumble!", 0];
+  if (x <= v / 5) return ["Extreme success", 1];
+  if (x <= v / 2) return ["Hard success", 1];
+  if (x <= v) return ["Success", 1];
+  return ["Failure", 0];
+}
+function d100bp(bp) {
+  const u = r(0, 9), xs = [];
+  for (let i = 0; i <= Math.abs(bp); i++) {
+    const x = r(0, 9) * 10 + u;
+    xs.push(x == 0 ? 100 : x);
+  }
+  return bp > 0 ? Math.min(...xs) : bp < 0 ? Math.max(...xs) : xs[0];
+}
+function doRoll(n, v, sk, push) {
+  const x = d100bp(push ? 0 : mode.bp);
+  last = { n, v, sk, push, x, ls: false };
+  const ok = lvl(x, v)[1];
+  if (ok && sk && !pc.ticks[n]) {
+    pc.ticks[n] = 1;
+    persist();
+    view();
+  }
+  showRoll();
+}
+function showRoll() {
+  const [t, ok] = lvl(last.x, last.v);
+  msg("<b>" + last.n + " " + last.v + "</b> rolled <b>" + last.x + "</b>: " + t + (last.sk && ok && !last.ls ? " (ticked for improvement)" : "") + (last.push ? " (pushed: a failure has consequences)" : ""), (!ok && last.sk && !last.push && !last.ls ? '<button id="pu">Push roll</button>' : "") + (!ok && pc.cur.luck > 0 ? '<button id="ls">Spend Luck</button>' : ""));
+}
+function sanity() {
+  const m = (mode.sl || "").trim().match(/^(\d+d\d+|\d+)\s*\/\s*(\d+d\d+|\d+)$/i);
+  if (!m) {
+    msg("Enter the loss as pass/fail, for example 1/1d6.");
+    return;
+  }
+  const x = d(100), s = pc.cur.san, ok = x <= s, L = ev(m[ok ? 1 : 2]);
+  snap();
+  pc.cur.san = Math.max(0, s - L);
+  persist();
+  view();
+  msg("Sanity " + s + ": rolled <b>" + x + "</b>, " + (ok ? "passed" : "failed") + ". Lost <b>" + L + "</b>, now " + pc.cur.san + "." + (L >= 5 ? " Lost 5 or more at once: roll INT for temporary insanity." : "") + (pc.cur.san == 0 ? " Sanity is 0." : ""));
+}
+function endSess() {
+  const ks = Object.keys(pc.ticks);
+  if (!ks.length) {
+    msg("No skills ticked yet. Successful skill rolls tick automatically.");
+    return;
+  }
+  snap();
+  const o = ks.map((k) => {
+    const v = pc.skills[k], x = d(100);
+    if (x > v || x > 95) {
+      const g = d(10);
+      pc.skills[k] = Math.min(99, v + g);
+      return k + ": " + x + ", gained " + g + " (now " + pc.skills[k] + ")";
+    }
+    return k + ": " + x + ", no gain";
+  });
+  pc.ticks = {};
+  persist();
+  view();
+  msg("<b>Improvement rolls</b><br>" + o.join("<br>"));
+}
+function view() {
+  const c = pc, m = mx(), sk = c.skills;
+  const T = [["hp", "HP"], ["mp", "MP"], ["san", "Sanity"], ["luck", "Luck"]].map(([k, l]) => '<div class="stat trk"><span>' + l + "</span><b>" + c.cur[k] + "<small> / " + m[k] + '</small></b><div><button data-t="' + k + '" data-d="-1" aria-label="Lower ' + l + '">\u2212</button><button data-t="' + k + '" data-d="1" aria-label="Raise ' + l + '">+</button></div></div>').join("");
+  const F = FL.map((f, i) => '<button class="chip ' + (c.flags.includes(f) ? "on" : "") + '" data-f="' + i + '">' + f + "</button>").join("");
+  const CH = ["STR", "CON", "SIZ", "DEX", "APP", "INT", "POW", "EDU"].map((k) => '<div class="stat roll" data-r="' + k + '" data-v="' + c.chars[k] + '"><b>' + c.chars[k] + "</b><span>" + k + "</span><small>" + (c.chars[k] >> 1) + " / " + (c.chars[k] / 5 | 0) + "</small></div>").join("");
+  const SK = Object.keys(sk).filter((k) => {
+    var _a;
+    return mode.all || sk[k] > ((_a = BASE[k]) != null ? _a : 0) || c.ticks[k] || k == "Cthulhu Mythos" && sk[k] > 0 || k == "Credit Rating" || k == "Own Language" || k == "Dodge";
+  }).sort().map((k) => '<div class="sk" data-r="' + k + '" data-s="1" data-v="' + sk[k] + '"><span>' + (c.ticks[k] ? "\u2713 " : "") + k + "</span><i>" + sk[k] + "<small>" + (sk[k] >> 1) + "/" + (sk[k] / 5 | 0) + "</small></i></div>").join("");
+  const BP = [["0", "Normal"], ["1", "Bonus die"], ["2", "2 bonus dice"], ["-1", "Penalty die"], ["-2", "2 penalty dice"]].map(([v, l]) => '<option value="' + v + '"' + (+v == mode.bp ? " selected" : "") + ">" + l + "</option>").join("");
+  $("#det").innerHTML = '<button id="bk">\u2039 Library</button><div class="sheet"><h2>' + esc(c.name) + '</h2><div class="meta">' + c.occ + ", age " + c.age + ". Build " + c.build + ", Move " + c.mov + ", Damage Bonus " + c.db + '</div><div class="grid">' + T + '</div><div class="chips">' + F + '</div><div class="tools"><button id="un"' + (H.length ? "" : " disabled") + '>Undo</button><button id="ed" class="' + (mode.edit ? "on" : "") + '">Edit</button><button id="es">End session</button></div><h3>Rolls</h3><div class="opts"><label>Dice<select id="bp">' + BP + '</select></label><label>Sanity loss (pass/fail)<input id="sl" placeholder="0/1d6" value="' + esc(mode.sl) + '"></label></div><div class="tools"><button id="sn">Sanity check</button>' + [4, 6, 8, 10, 12, 20, 100].map((n) => '<button data-die="' + n + '">d' + n + "</button>").join("") + '</div><p class="meta" style="margin:4px 0">Tap a characteristic or skill to roll it.</p><h3>Characteristics</h3><div class="grid">' + CH + '</div><h3>Skills</h3><div class="tools"><button id="al">' + (mode.all ? "Hide untrained" : "Show all skills") + "</button>" + (mode.edit ? '<button id="ad">Add skill</button>' : "") + '</div><div class="skills">' + SK + '</div><h3>Notes</h3><textarea id="nt" rows="5">' + esc(c.notes) + "</textarea>" + (mode.edit ? '<div class="row"><button id="rn">Rename</button><button class="bad" id="dl">Delete</button></div><p class="meta">Edit mode: tap a skill to change its value.</p>' : "") + "</div>";
+}
+function lib() {
+  const a = store();
+  $("#det").innerHTML = "";
+  $("#lib").hidden = false;
+  $("#rp").style.display = "none";
+  pc = null;
+  $("#lib").innerHTML = a.length ? a.map((c) => '<div class="lib-item" data-id="' + c.id + '"><span><b>' + esc(c.name) + "</b><br><small>" + c.occ + ", age " + c.age + "</small></span><span>\u203A</span></div>").join("") : '<div class="empty">No saved investigators yet. Roll one and tap \u201CSave to library\u201D.</div>';
+  $("#lib").querySelectorAll(".lib-item").forEach((el) => el.onclick = () => {
+    pc = norm(a.find((x) => x.id == el.dataset.id));
+    mode = { edit: false, all: false, bp: 0, sl: "" };
+    H = [];
+    $("#lib").hidden = true;
+    view();
+    window.scrollTo(0, 0);
+  });
+}
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("button,[data-r]");
+  if (!t || !pc) return;
+  const D = t.dataset, i = t.id;
+  if (D.t) {
+    snap();
+    const k = D.t;
+    pc.cur[k] = Math.max(0, Math.min(mx()[k], pc.cur[k] + +D.d));
+    persist();
+    view();
+  } else if (D.f) {
+    snap();
+    const f = FL[D.f], a = pc.flags;
+    a.includes(f) ? a.splice(a.indexOf(f), 1) : a.push(f);
+    persist();
+    view();
+  } else if (D.die) {
+    const n = +D.die;
+    rollAnim(() => {
+      const v = n == 100 ? d100bp(mode.bp) : d(n);
+      lastX = v;
+      msg("d" + n + ": <b>" + v + "</b>");
+    }, n);
+  } else if (D.r) {
+    const k = D.r, sk = !!D.s;
+    if (pc.draft || mode.edit) {
+      ask(k + " value", D.v, (s) => {
+        const v = parseInt(s);
+        if (!(v >= 0 && v <= 99)) return;
+        snap();
+        if (sk) pc.skills[k] = v;
+        else setChar(k, v);
+        persist();
+        view();
+      });
+    } else doRoll(k, +D.v, sk, false);
+  } else if (i == "bk") lib();
+  else if (i == "ed") {
+    mode.edit = !mode.edit;
+    view();
+  } else if (i == "al") {
+    mode.all = !mode.all;
+    view();
+  } else if (i == "un") {
+    if (H.length) {
+      Object.assign(pc, JSON.parse(H.pop()));
+      persist();
+      view();
+    }
+  } else if (i == "es") endSess();
+  else if (i == "sn") sanity();
+  else if (i == "ad") skillMod();
+  else if (i == "rn") {
+    ask("Name", pc.name, (n) => {
+      n = n.trim();
+      if (n) {
+        pc.name = n;
+        persist();
+        view();
+      }
+    });
+  } else if (i == "dl") {
+    ask("Delete " + pc.name + "? This cannot be undone.", null, () => {
+      save(store().filter((x) => x.id != pc.id));
+      lib();
+    }, true);
+  }
+});
+document.body.addEventListener("input", (e) => {
+  if (!pc) return;
+  if (e.target.id == "nt") {
+    pc.notes = e.target.value;
+    persist();
+  }
+  if (e.target.id == "sl") mode.sl = e.target.value;
+});
+document.body.addEventListener("change", (e) => {
+  if (e.target.id == "bp") mode.bp = +e.target.value;
+});
+$("#rp").addEventListener("click", (e) => {
+  const i = e.target.id;
+  if (i == "x") $("#rp").style.display = "none";
+  else if (i == "pu") doRoll(last.n, last.v, last.sk, true);
+  else if (i == "ls") {
+    ask("Luck to spend (you have " + pc.cur.luck + ")", Math.min(pc.cur.luck, Math.max(1, last.x - last.v)), (s) => {
+      const n = parseInt(s);
+      if (n > 0 && n <= pc.cur.luck) {
+        snap();
+        pc.cur.luck -= n;
+        last.x = Math.max(1, last.x - n);
+        last.ls = true;
+        persist();
+        view();
+        showRoll();
+      }
+    });
+  }
+});
+let hd = null;
+document.body.addEventListener("click", (e) => {
+  if (e.detail > 0 && e.target.closest("[data-t]")) e.stopPropagation();
+}, true);
+document.body.addEventListener("contextmenu", (e) => {
+  if (e.target.closest("[data-t]")) e.preventDefault();
+});
+document.body.addEventListener("pointerdown", (e) => {
+  const b = e.target.closest("[data-t]");
+  if (!b || !pc || pc.draft) return;
+  e.preventDefault();
+  const k = b.dataset.t, dir = +b.dataset.d, m = mx()[k], bEl = b.closest(".trk").querySelector("b");
+  snap();
+  const set = (dd) => {
+    pc.cur[k] = Math.max(0, Math.min(m, pc.cur[k] + dd));
+    bEl.innerHTML = pc.cur[k] + "<small> / " + m + "</small>";
+  };
+  set(dir);
+  let n = 0;
+  hd = { t: setTimeout(() => {
+    hd.i = setInterval(() => {
+      n++;
+      set(dir * (n < 10 ? 1 : 5));
+    }, 110);
+  }, 450) };
+});
+function endHold() {
+  if (!hd) return;
+  clearTimeout(hd.t);
+  clearInterval(hd.i);
+  hd = null;
+  if (pc) {
+    persist();
+    view();
+  }
+}
+["pointerup", "pointercancel"].forEach((ev2) => document.addEventListener(ev2, endHold));
+document.body.addEventListener("click", (e) => {
+  const b = e.target.closest(".trk b");
+  if (!b || !pc || pc.draft || !mode.edit) return;
+  const k = b.parentElement.querySelector("[data-t]").dataset.t, m = mx()[k];
+  ask("Set value (0 to " + m + ")", pc.cur[k], (s) => {
+    const v = parseInt(s);
+    if (v >= 0) {
+      snap();
+      pc.cur[k] = Math.min(m, v);
+      persist();
+      view();
+    }
+  });
+});
+function recalc() {
+  const c = pc, ch = c.chars;
+  c.hp = (ch.SIZ + ch.CON) / 10 | 0;
+  c.mp = ch.POW / 5 | 0;
+  c.san = ch.POW;
+  const m = ch.DEX > ch.SIZ && ch.STR > ch.SIZ ? 9 : ch.DEX < ch.SIZ && ch.STR < ch.SIZ ? 7 : 8;
+  c.mov = Math.max(1, m - (c.age >= 40 ? (c.age / 10 | 0) - 3 : 0));
+  const b = build(ch.STR + ch.SIZ);
+  c.build = b[0];
+  c.db = b[1];
+  if (c.draft) c.cur = { hp: c.hp, mp: c.mp, san: c.san, luck: c.luck };
+  else {
+    c.cur.hp = Math.min(c.cur.hp, c.hp);
+    c.cur.mp = Math.min(c.cur.mp, c.mp);
+  }
+}
+function setChar(k, v) {
+  const c = pc, ch = c.chars;
+  if (k == "Luck") {
+    c.luck = v;
+    c.cur.luck = v;
+    return;
+  }
+  if (k == "Age") {
+    c.age = Math.max(15, Math.min(89, v));
+    recalc();
+    return;
+  }
+  const o = ch[k];
+  ch[k] = v;
+  if (k == "DEX") c.skills.Dodge += (v >> 1) - (o >> 1);
+  if (k == "EDU") c.skills["Own Language"] += v - o;
+  recalc();
+}
+function budget(c) {
+  const o = OCC[c.occ] || { p: ["EDU"], cr: [0, 99] }, e = c.chars.EDU;
+  const P = o.p.length == 1 ? e * 4 : e * 2 + Math.max(c.chars[o.p[1]], c.chars[o.p[2]]) * 2;
+  return [P + c.chars.INT * 2, P, o.cr];
+}
+function spent(c) {
+  var _a;
+  let s = 0;
+  for (const k in c.skills) {
+    if (k == "Cthulhu Mythos") continue;
+    const b = k == "Dodge" ? c.chars.DEX >> 1 : k == "Own Language" ? c.chars.EDU : (_a = BASE[k]) != null ? _a : 0;
+    s += c.skills[k] - b;
+  }
+  return s;
+}
+function newDraft(c) {
+  c.draft = 1;
+  draftC = pc = norm(c);
+  mode = { edit: true, all: true, bp: 0, sl: "" };
+  H = [];
+  view();
+  $("#rp").style.display = "none";
+}
+let draftC = null;
+const view0 = view;
+view = function() {
+  view0();
+  if (!pc || !pc.draft) return;
+  const o = $("#out"), c = pc;
+  o.innerHTML = $("#det").innerHTML;
+  $("#det").innerHTML = "";
+  const rm = (s, p) => {
+    const x = o.querySelector(s);
+    if (x) (p ? x.parentElement : x).remove();
+  };
+  rm("#bk");
+  rm("#dl");
+  rm(".trk", 1);
+  rm(".chips");
+  rm("#un", 1);
+  const h = [...o.querySelectorAll("h3")].find((x) => x.textContent == "Rolls");
+  if (h) {
+    for (let i = 0; i < 3; i++) h.nextElementSibling.remove();
+    h.remove();
+  }
+  o.querySelector('[data-r="STR"]').parentElement.insertAdjacentHTML("beforeend", '<div class="stat roll" data-r="Luck" data-v="' + c.luck + '"><b>' + c.luck + '</b><span>Luck</span></div><div class="stat roll" data-r="Age" data-v="' + c.age + '"><b>' + c.age + "</b><span>Age</span></div>");
+  const [T, P, cr] = budget(c), L = T - spent(c);
+  o.insertAdjacentHTML("afterbegin", '<div class="sheet"><div style="margin-bottom:8px"><b>Skill points:</b> <span style="color:' + (L < 0 ? "var(--blood)" : "var(--acc)") + '">' + L + " left</span> of " + T + " (" + P + " occupation + " + c.chars.INT * 2 + " interest). Credit Rating for " + c.occ + ": " + cr[0] + " to " + cr[1] + '.</div><label class="opts" style="display:block"><span style="font-size:.85rem;color:var(--mute)">Occupation</span><select id="oc2">' + Object.keys(OCC).map((k) => "<option" + (k == c.occ ? " selected" : "") + ">" + k + "</option>").join("") + '</select></label><p class="meta" style="margin:8px 0">Tap any characteristic or skill to change it. Derived stats update automatically.</p><div class="tools"><button id="rc">Roll characteristics</button><button id="rs">Reroll everything</button></div><div class="row" style="margin:0"><button class="pri" id="sv2">Save to library</button></div></div>');
+};
+function rollChars() {
+  const keep = $("#ag").value;
+  $("#ag").value = pc.age;
+  const g = gen();
+  $("#ag").value = keep;
+  const o = pc.chars;
+  pc.skills.Dodge += (g.chars.DEX >> 1) - (o.DEX >> 1);
+  pc.skills["Own Language"] += g.chars.EDU - o.EDU;
+  pc.chars = g.chars;
+  pc.luck = g.luck;
+  recalc();
+  view();
+}
+function rerollAll() {
+  const a = $("#ag").value, o = $("#oc").value;
+  $("#ag").value = pc.age;
+  $("#oc").value = pc.occ;
+  const n = gen();
+  $("#ag").value = a;
+  $("#oc").value = o;
+  n.name = pc.name;
+  n.id = pc.id;
+  newDraft(n);
+}
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t || !pc || !pc.draft) return;
+  const i = t.id;
+  if (i == "rc") rollChars();
+  else if (i == "rs") rerollAll();
+  else if (i == "sv2") {
+    const c = pc;
+    delete c.draft;
+    draftC = null;
+    const a = store();
+    if (!a.some((x) => x.id == c.id)) a.push(c);
+    save(a);
+    mode = { edit: false, all: false, bp: 0, sl: "" };
+    H = [];
+    $("#out").innerHTML = "";
+    tab(false);
+    const el = document.querySelector('.lib-item[data-id="' + c.id + '"]');
+    if (el) el.click();
+    msg(esc(c.name) + " saved to your library.");
+  }
+});
+document.body.addEventListener("change", (e) => {
+  if (e.target.id == "oc2" && pc && pc.draft && e.target.value != "__other") {
+    pc.occ = e.target.value;
+    view();
+  }
+});
+const tab0 = tab;
+tab = function(g) {
+  tab0(g);
+  if (g && draftC) {
+    pc = draftC;
+    mode = { edit: true, all: true, bp: 0, sl: "" };
+    view();
+  }
+};
+$("#go").onclick = () => newDraft(gen());
+$("#mk").onclick = () => {
+  const a0 = parseInt($("#ag").value), age = a0 >= 15 && a0 <= 89 ? a0 : 30, sk = {};
+  Object.keys(BASE).forEach((k) => sk[k] = BASE[k]);
+  sk.Dodge = 25;
+  sk["Own Language"] = 50;
+  sk["Credit Rating"] = 0;
+  const c = { id: Date.now() + "" + r(0, 99), name: "New Investigator", age, occ: $("#oc").value || "Antiquarian", chars: { STR: 50, CON: 50, SIZ: 50, DEX: 50, APP: 50, INT: 50, POW: 50, EDU: 50 }, luck: 50, skills: sk, bk: {} };
+  c.draft = 1;
+  pc = c;
+  recalc();
+  newDraft(c);
+};
+Object.assign(OCC.Clergy, { p: ["EDU", "POW", "POW"] });
+Object.assign(OCC.Artist, { p: ["EDU", "DEX", "DEX"] });
+Object.assign(OCC.Criminal, { p: ["EDU", "DEX", "DEX"] });
+Object.assign(OCC, {
+  "Actor": { p: ["EDU", "APP", "APP"], cr: [9, 40], sk: ["Art/Craft (Acting)", "Disguise", "Fast Talk", "History", "Listen", "Psychology", "Charm", "Library Use"] },
+  "Athlete": { p: ["EDU", "DEX", "DEX"], cr: [9, 70], sk: ["Climb", "Jump", "Fighting (Brawl)", "Throw", "Swim", "Ride", "Charm", "Intimidate"] },
+  "Laborer": { p: ["EDU", "STR", "STR"], cr: [9, 30], sk: ["Climb", "Jump", "Mechanical Repair", "Operate Heavy Machinery", "Throw", "Fighting (Brawl)", "First Aid", "Navigate"] },
+  "Occultist": { p: ["EDU", "POW", "POW"], cr: [9, 65], sk: ["Anthropology", "History", "Library Use", "Occult", "Psychology", "Language (Other)", "Persuade", "Natural World"] }
+});
+$("#oc").innerHTML = '<option value="">Random</option>' + Object.keys(OCC).map((k) => "<option>" + k + "</option>").join("");
+const fl = (o) => o.p.length == 1 ? "EDU\xD74" : o.p[1] == o.p[2] ? "EDU\xD72 + " + o.p[1] + "\xD72" : "EDU\xD72 + (" + o.p[1] + " or " + o.p[2] + ")\xD72";
+const view1 = view;
+view = function() {
+  view1();
+  if (!pc) return;
+  const o = pc.draft ? $("#out") : $("#det");
+  if (!pc.draft && mode.edit) {
+    const g = o.querySelector('[data-r="STR"]');
+    if (g) g.parentElement.insertAdjacentHTML("beforeend", '<div class="stat roll" data-r="Luck" data-v="' + pc.luck + '"><b>' + pc.luck + '</b><span>Luck</span></div><div class="stat roll" data-r="Age" data-v="' + pc.age + '"><b>' + pc.age + "</b><span>Age</span></div>");
+    const rn = o.querySelector("#rn");
+    if (rn) rn.insertAdjacentHTML("afterend", '<button id="oc3">Occupation</button>');
+    o.querySelectorAll("#sn,[data-die],#es,#bp,#sl").forEach((x) => x.disabled = true);
+  }
+  const s = o.querySelector("#oc2");
+  if (s && OCC[pc.occ]) s.closest(".sheet").firstElementChild.insertAdjacentHTML("beforeend", " Formula: " + fl(OCC[pc.occ]) + ".");
+};
+document.body.addEventListener("click", (e) => {
+  if (e.target.id == "oc3" && pc) ask("Occupation", pc.occ, (v) => {
+    v = v.trim();
+    if (v) {
+      pc.occ = v;
+      persist();
+      view();
+    }
+  });
+});
+function rollAnim(cb) {
+  const p = $("#rp");
+  p.innerHTML = '<div class="die" id="dv">00</div>';
+  p.style.display = "block";
+  const i = setInterval(() => {
+    const e = $("#dv");
+    if (e) e.textContent = r(1, 100);
+  }, 70);
+  setTimeout(() => {
+    clearInterval(i);
+    cb();
+  }, 750);
+}
+const doRoll0 = doRoll;
+doRoll = function(n, v, sk, push) {
+  if (mode.edit) return;
+  rollAnim(() => doRoll0(n, v, sk, push));
+};
+document.body.insertAdjacentHTML("beforeend", '<div id="mm" hidden><div class="box" id="mb"></div></div>');
+const modal = (h) => {
+  $("#mb").innerHTML = h;
+  $("#mm").hidden = false;
+}, closeM = () => {
+  $("#mm").hidden = true;
+};
+const FM = { E: ["EDU"], D: ["EDU", "DEX", "DEX"], S: ["EDU", "STR", "STR"], A: ["EDU", "APP", "APP"], P: ["EDU", "POW", "POW"], H: ["EDU", "DEX", "STR"] };
+const oc = (n, f, cr, sk) => {
+  OCC[n] = { p: FM[f], cr, sk };
+};
+oc("Accountant", "E", [30, 70], ["Accounting", "Law", "Library Use", "Listen", "Persuade", "Spot Hidden", "Psychology", "Fast Talk"]);
+oc("Lawyer", "E", [30, 80], ["Accounting", "Law", "Library Use", "Listen", "Persuade", "Psychology", "Charm", "Fast Talk"]);
+oc("Banker", "E", [50, 90], ["Accounting", "Law", "Library Use", "Listen", "Persuade", "Psychology", "Appraise", "Fast Talk"]);
+oc("Pilot", "D", [20, 70], ["Pilot (Aircraft)", "Mechanical Repair", "Navigate", "Electrical Repair", "Listen", "Spot Hidden", "Science (Astronomy)", "Operate Heavy Machinery"]);
+oc("Musician", "D", [9, 30], ["Art/Craft (Other)", "Listen", "Psychology", "Charm", "Persuade", "Language (Other)", "Sleight of Hand", "Spot Hidden"]);
+oc("Boxer", "S", [9, 60], ["Fighting (Brawl)", "Dodge", "Intimidate", "Jump", "Psychology", "Spot Hidden", "First Aid", "Throw"]);
+oc("Farmer", "S", [9, 30], ["Animal Handling", "Drive Auto", "Mechanical Repair", "Natural World", "Operate Heavy Machinery", "Track", "Survival", "Spot Hidden"]);
+oc("Lumberjack", "S", [9, 30], ["Climb", "Fighting (Axe)", "Jump", "Natural World", "Survival", "Throw", "Swim", "First Aid"]);
+oc("Tribal Member", "H", [0, 15], ["Climb", "Fighting (Spear)", "Listen", "Natural World", "Survival", "Swim", "Track", "Throw"]);
+oc("Entertainer", "A", [9, 70], ["Art/Craft (Acting)", "Charm", "Disguise", "Fast Talk", "Listen", "Psychology", "Sleight of Hand", "Persuade"]);
+oc("Con Artist", "A", [10, 65], ["Appraise", "Art/Craft (Acting)", "Fast Talk", "Law", "Listen", "Psychology", "Sleight of Hand", "Charm"]);
+oc("Zealot", "P", [0, 30], ["History", "Library Use", "Occult", "Persuade", "Psychology", "Intimidate", "Stealth", "Fast Talk"]);
+oc("Parapsychologist", "P", [9, 30], ["Anthropology", "Art/Craft (Photography)", "History", "Library Use", "Occult", "Language (Other)", "Psychology", "Spot Hidden"]);
+const occHtml = (cur2, rnd) => (rnd ? '<option value="">Random</option>' : "") + '<option value="__other">Other\u2026</option>' + Object.keys(OCC).sort().map((k) => "<option" + (k == cur2 ? " selected" : "") + ">" + k + "</option>").join("");
+$("#oc").innerHTML = occHtml("", 1);
+let oFor = "oc";
+function openOther(f) {
+  oFor = f;
+  modal('<p><b>Other occupation</b></p><input id="mn" placeholder="Occupation name" style="margin-bottom:8px"><select id="mf" style="margin-bottom:10px"><option value="E">EDU \xD7 4</option><option value="D">EDU \xD7 2 + DEX \xD7 2</option><option value="S">EDU \xD7 2 + STR \xD7 2</option><option value="A">EDU \xD7 2 + APP \xD7 2</option><option value="P">EDU \xD7 2 + POW \xD7 2</option><option value="H">EDU \xD7 2 + (STR or DEX) \xD7 2</option></select><div class="row" style="margin:0"><button id="mx0">Cancel</button><button class="pri" id="mo">OK</button></div>');
+}
+document.body.addEventListener("change", (e) => {
+  if (e.target.value == "__other" && (e.target.id == "oc" || e.target.id == "oc2")) openOther(e.target.id);
+});
+const SL = ["0/1", "0/1d2", "0/1d3", "0/1d4", "0/1d6", "1/1d4", "1/1d6", "1/1d8", "1/1d10", "1d3/1d6", "1d4/1d10", "1d6/1d10", "1d10/1d100", "1d20/1d100"];
+const WL = [["Unarmed", "Fighting (Brawl)", "1d3", 1, "", 0], ["Brass knuckles", "Fighting (Brawl)", "1d3+1", 1, "", 0], ["Knife", "Fighting (Brawl)", "1d4+2", 1, "", 0], ["Club", "Fighting (Brawl)", "1d6", 1, "", 0], ["Baseball bat", "Fighting (Brawl)", "1d8", 1, "", 0], ["Hatchet", "Fighting (Axe)", "1d6", 1, "", 0], ["Sword", "Fighting (Sword)", "1d8", 1, "", 0], ["Spear", "Fighting (Spear)", "1d8", 1, "", 0], ["Thrown knife", "Throw", "1d4", 0, "", 0], [".22 pocket pistol", "Firearms (Handgun)", "1d6", 0, "10 yd", 6], [".38 revolver", "Firearms (Handgun)", "1d10", 0, "15 yd", 6], [".45 automatic", "Firearms (Handgun)", "1d10+2", 0, "15 yd", 7], [".357 Magnum", "Firearms (Handgun)", "1d8+1d4", 0, "15 yd", 6], [".30-30 rifle", "Firearms (Rifle/Shotgun)", "2d6", 0, "110 yd", 6], [".30-06 bolt rifle", "Firearms (Rifle/Shotgun)", "2d6+4", 0, "110 yd", 5], ["12-gauge shotgun, close", "Firearms (Rifle/Shotgun)", "4d6", 0, "10 yd", 2], ["12-gauge shotgun, medium", "Firearms (Rifle/Shotgun)", "2d6", 0, "20 yd", 2], ["Thompson SMG", "Firearms (SMG)", "1d10+2", 0, "20 yd", 20]];
+function gear() {
+  const c = pc;
+  c.weapons = c.weapons || [];
+  c.items = c.items || [];
+  const W = c.weapons.map((w, i) => {
+    var _a;
+    return '<div class="gi"><div><b>' + esc(w.n) + "</b><br><small>" + esc(w.s) + " " + ((_a = c.skills[w.s]) != null ? _a : "?") + " | " + esc(w.dmg) + (w.mel ? " + DB" : "") + (w.rng ? " | " + w.rng : "") + (w.amx ? " | ammo " + w.am + "/" + w.amx : "") + '</small></div><div class="tools"><button data-wa="' + i + '"' + (mode.edit ? " disabled" : "") + ">Attack</button>" + (w.amx ? '<button data-wr="' + i + '">Reload</button>' : "") + (mode.edit ? '<button class="bad" data-wd="' + i + '">Remove</button>' : "") + "</div></div>";
+  }).join("");
+  const I = c.items.map((it, i) => '<div class="gi"><div>' + esc(it.n) + '</div><div class="tools"><button data-iq="' + i + '" data-d="-1">\u2212</button><span style="align-self:center;min-width:24px;text-align:center">' + it.q + '</span><button data-iq="' + i + '" data-d="1">+</button></div></div>').join("");
+  return "<h3>Weapons</h3>" + W + '<div class="tools"><button id="aw">Add weapon</button></div><h3>Items</h3>' + I + '<div class="tools"><button id="ai">Add item</button></div>';
+}
+const view2 = view;
+view = function() {
+  view2();
+  if (!pc) return;
+  const o = pc.draft ? $("#out") : $("#det");
+  const s2 = o.querySelector("#oc2");
+  if (s2) s2.innerHTML = occHtml(pc.occ, 0);
+  if (pc.draft) return;
+  const sn = o.querySelector("#sn");
+  if (sn && !mode.edit) sn.parentElement.insertAdjacentHTML("beforebegin", '<div class="slide">' + SL.map((v) => '<button data-sl="' + v + '" class="' + (mode.sl == v ? "on" : "") + '">' + v + "</button>").join("") + "</div>");
+  const nt = [...o.querySelectorAll("h3")].find((x) => x.textContent == "Notes");
+  if (nt) nt.insertAdjacentHTML("beforebegin", gear());
+};
+const mxv = (e) => {
+  const m = e.match(/^(\d+)d(\d+)$/i);
+  return m ? m[1] * m[2] : +e || 0;
+};
+const dbv = (s, f) => s == "0" ? 0 : s[0] == "-" ? -+s.slice(1) : f(s.slice(1));
+function attack(i) {
+  const c = pc, w = c.weapons[i];
+  if (mode.edit) return;
+  if (w.amx && w.am <= 0) {
+    msg(esc(w.n) + " is out of ammo. Reload first.");
+    return;
+  }
+  rollAnim(() => {
+    var _a;
+    const v = (_a = c.skills[w.s]) != null ? _a : 25, x = d100bp(mode.bp), [t, ok] = lvl(x, v), ex = ok && x <= v / 5;
+    let h = esc(w.n) + " (" + w.s + " " + v + ") rolled <b>" + x + "</b>: " + t;
+    if (w.amx) w.am--;
+    if (ok) {
+      const T = w.dmg.split("+").map((s) => s.trim()), f = ex ? mxv : ev;
+      let a = T.reduce((p, q) => p + (f(q) || 0), 0);
+      if (w.mel) a += dbv(c.db, f);
+      a = Math.max(0, a);
+      h += "<br>Damage: <b>" + a + "</b>" + (ex ? " (maximum; impaling weapons also roll damage again)" : "");
+      if (!c.ticks[w.s] && c.skills[w.s] != null) c.ticks[w.s] = 1;
+    }
+    persist();
+    view();
+    msg(h);
+  });
+}
+function customW() {
+  const c = pc;
+  ask("Weapon name", "", (n) => {
+    n = n.trim();
+    if (!n) return;
+    ask("Skill used", "Firearms (Handgun)", (s) => {
+      s = s.trim();
+      ask("Damage (for example 1d8+2)", "1d6", (dm) => {
+        const fin = (am) => {
+          (c.weapons = c.weapons || []).push({ n, s, dmg: dm.trim(), mel: /fighting/i.test(s) ? 1 : 0, rng: "", am, amx: am });
+          persist();
+          view();
+        };
+        if (/firearm/i.test(s)) ask("Ammo capacity", "6", (a) => fin(parseInt(a) || 0));
+        else fin(0);
+      });
+    });
+  });
+}
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  const D = t.dataset, i = t.id;
+  if (i == "mx0") {
+    closeM();
+    if ($("#oc").value == "__other") $("#oc").value = "";
+    if (pc && pc.draft) view();
+  } else if (i == "mo") {
+    const n = $("#mn").value.trim() || "Custom", ks = Object.keys(BASE).filter((k) => k != "Cthulhu Mythos"), sk = [];
+    while (sk.length < 8) sk.push(ks.splice(r(0, ks.length - 1), 1)[0]);
+    if (OCC[n]) OCC[n].p = FM[$("#mf").value];
+    else OCC[n] = { p: FM[$("#mf").value], cr: [9, 50], sk };
+    closeM();
+    if (oFor == "oc2" && pc && pc.draft) {
+      pc.occ = n;
+      $("#oc").innerHTML = occHtml($("#oc").value, 1);
+      view();
+    } else $("#oc").innerHTML = occHtml(n, 1);
+  } else if (D.sl) {
+    mode.sl = D.sl;
+    const s = $("#sl");
+    if (s) s.value = D.sl;
+    document.querySelectorAll("[data-sl]").forEach((b) => b.classList.toggle("on", b === t));
+  } else if (pc && !pc.draft) {
+    const c = pc;
+    if (D.wa != null) attack(+D.wa);
+    else if (D.wr != null) {
+      const w = c.weapons[D.wr];
+      w.am = w.amx;
+      persist();
+      view();
+      msg(esc(w.n) + " reloaded.");
+    } else if (D.wd != null) {
+      c.weapons.splice(+D.wd, 1);
+      persist();
+      view();
+    } else if (D.iq != null) {
+      const it = c.items[D.iq];
+      it.q += +D.d;
+      if (it.q <= 0) c.items.splice(+D.iq, 1);
+      persist();
+      view();
+    } else if (i == "ai") ask("Item name (add notes after a dash)", "", (n) => {
+      n = n.trim();
+      if (n) {
+        (c.items = c.items || []).push({ n, q: 1 });
+        persist();
+        view();
+      }
+    });
+    else if (i == "aw") modal("<p><b>Add a weapon</b></p>" + WL.map((w, k) => '<button style="width:100%;margin-bottom:6px;text-align:left" data-wp="' + k + '">' + w[0] + " <small>" + w[2] + "</small></button>").join("") + '<div class="row"><button data-wp="c">Custom</button><button id="mx0">Cancel</button></div>');
+    else if (D.wp == "c") {
+      closeM();
+      customW();
+    } else if (D.wp != null) {
+      const w = WL[D.wp];
+      (c.weapons = c.weapons || []).push({ n: w[0], s: w[1], dmg: w[2], mel: w[3], rng: w[4], am: w[5], amx: w[5] });
+      closeM();
+      persist();
+      view();
+    }
+  }
+});
+const defMal = (w) => /firearm/i.test(w.s) ? /Thompson/.test(w.n) ? 96 : 100 : "";
+const defImp = (w) => /firearm/i.test(w.s) || /Sword|Spear|Axe/.test(w.s) || /knife/i.test(w.n) ? 1 : 0;
+let wE = -1;
+function openW(i) {
+  var _a, _b;
+  wE = i;
+  const c = pc, w = i >= 0 ? c.weapons[i] : { n: "", s: "Firearms (Handgun)", dmg: "1d6", mel: 0, rng: "", atk: 1, amx: 0, mal: "", note: "" };
+  const f = (id, l, v, ex = "") => '<label style="display:block;margin-bottom:6px;font-size:.85rem;color:var(--mute)">' + l + '<input id="' + id + '" value="' + esc(String(v)) + '" ' + ex + "></label>";
+  modal("<p><b>" + (i >= 0 ? "Edit weapon" : "Custom weapon") + "</b></p>" + f("wn", "Name", w.n) + f("ws2", "Skill", w.s, 'list="sk"') + '<datalist id="sk">' + Object.keys(c.skills).map((k) => '<option value="' + esc(k) + '">').join("") + "</datalist>" + f("wd2", "Damage (for example 1d8+2)", w.dmg) + f("wg", "Range", w.rng || "") + f("wa2", "Attacks per round", w.atk || 1, 'inputmode="numeric"') + f("wm", "Ammo capacity (0 if none)", w.amx || 0, 'inputmode="numeric"') + f("wf", "Malfunction number (0 if none)", ((_a = w.mal) != null ? _a : defMal(w)) || 0, 'inputmode="numeric"') + f("wt", "Notes", w.note || "") + '<label style="display:block;margin:6px 0"><input type="checkbox" id="wl" ' + (w.mel ? "checked" : "") + ' style="width:auto"> Melee (adds Damage Bonus)</label><label style="display:block;margin-bottom:10px"><input type="checkbox" id="wi" ' + (((_b = w.imp) != null ? _b : defImp(w)) ? "checked" : "") + ' style="width:auto"> Impales</label><div class="row" style="margin:0"><button id="mx0">Cancel</button><button class="pri" id="wsv">Save</button></div>');
+}
+customW = function() {
+  openW(-1);
+};
+gear = function() {
+  const c = pc;
+  c.weapons = c.weapons || [];
+  c.items = c.items || [];
+  const W = c.weapons.map((w, i) => {
+    var _a, _b;
+    const mal = (_a = w.mal) != null ? _a : defMal(w);
+    return '<div class="gi"><div><b>' + esc(w.n) + (w.jam ? ' <span style="color:var(--blood)">(JAMMED)</span>' : "") + "</b><br><small>" + esc(w.s) + " " + ((_b = c.skills[w.s]) != null ? _b : "?") + " | " + esc(w.dmg) + (w.mel ? " + DB" : "") + (w.rng ? " | " + esc(w.rng) : "") + ((w.atk || 1) > 1 ? " | " + w.atk + " attacks" : "") + (w.amx ? " | ammo " + w.am + "/" + w.amx : "") + (mal ? " | malf. " + mal : "") + (w.note ? "<br>" + esc(w.note) : "") + '</small></div><div class="tools"><button data-wa="' + i + '"' + (mode.edit || w.jam ? " disabled" : "") + ">Attack</button>" + (w.jam ? '<button data-wj="' + i + '">Clear jam</button>' : "") + (w.amx ? '<button data-wr="' + i + '">Reload</button>' : "") + (mode.edit ? '<button data-we="' + i + '">Edit</button><button class="bad" data-wd="' + i + '">Remove</button>' : "") + "</div></div>";
+  }).join("");
+  const I = c.items.map((it, i) => '<div class="gi"><div>' + esc(it.n) + '</div><div class="tools"><button data-iq="' + i + '" data-d="-1">\u2212</button><span style="align-self:center;min-width:24px;text-align:center">' + it.q + '</span><button data-iq="' + i + '" data-d="1">+</button></div></div>').join("");
+  return "<h3>Weapons</h3>" + W + '<div class="tools"><button id="aw">Add weapon</button></div><h3>Items</h3>' + I + '<div class="tools"><button id="ai">Add item</button></div>';
+};
+attack = function(i) {
+  const c = pc, w = c.weapons[i];
+  if (mode.edit) return;
+  if (w.jam) {
+    msg(esc(w.n) + " is jammed. Clear the jam first (usually a Mechanical Repair roll).");
+    return;
+  }
+  if (w.amx && w.am <= 0) {
+    msg(esc(w.n) + " is out of ammo. Reload first.");
+    return;
+  }
+  rollAnim(() => {
+    var _a, _b, _c;
+    const v = (_a = c.skills[w.s]) != null ? _a : 25, x = d100bp(mode.bp), [t, ok] = lvl(x, v), ex = ok && x <= v / 5, mal = (_b = w.mal) != null ? _b : defMal(w), imp = (_c = w.imp) != null ? _c : defImp(w);
+    let h = esc(w.n) + " (" + w.s + " " + v + ") rolled <b>" + x + "</b>: " + t;
+    if (mal && x >= mal) {
+      w.jam = true;
+      persist();
+      view();
+      msg(h + "<br><b>Malfunction!</b> The weapon jams (rolled " + x + ", malfunction " + mal + "). No shot fired.");
+      return;
+    }
+    if (w.amx) w.am--;
+    if (ok) {
+      const T = w.dmg.split("+").map((s) => s.trim()), f = ex ? mxv : ev;
+      let a = T.reduce((p, q) => p + (f(q) || 0), 0);
+      if (w.mel) a += dbv(c.db, f);
+      if (ex && imp) a += T.reduce((p, q) => p + (ev(q) || 0), 0);
+      a = Math.max(0, a);
+      h += "<br>Damage: <b>" + a + "</b>" + (ex ? imp ? " (impale: maximum plus an extra damage roll)" : " (maximum damage)" : "");
+      if (!c.ticks[w.s] && c.skills[w.s] != null) c.ticks[w.s] = 1;
+    }
+    if (w.amx && w.am == 0) h += "<br>That was the last round.";
+    persist();
+    view();
+    msg(h);
+  });
+};
+document.body.addEventListener("click", (e) => {
+  var _a;
+  const t = e.target.closest("button");
+  if (!t || !pc || pc.draft) return;
+  const D = t.dataset;
+  if (D.wj != null) {
+    pc.weapons[D.wj].jam = false;
+    persist();
+    view();
+  } else if (D.we != null) openW(+D.we);
+  else if (t.id == "wsv") {
+    const g = (id) => $("#" + id).value.trim(), n = g("wn");
+    if (!n) return;
+    const am = parseInt(g("wm")) || 0, w = { n, s: g("ws2") || "Fighting (Brawl)", dmg: g("wd2") || "1d3", mel: $("#wl").checked ? 1 : 0, imp: $("#wi").checked ? 1 : 0, rng: g("wg"), atk: parseInt(g("wa2")) || 1, amx: am, am, mal: parseInt(g("wf")) || 0, note: g("wt") };
+    if (wE >= 0) {
+      const o = pc.weapons[wE];
+      w.am = Math.min((_a = o.am) != null ? _a : am, am);
+      w.jam = o.jam;
+      pc.weapons[wE] = w;
+    } else (pc.weapons = pc.weapons || []).push(w);
+    closeM();
+    persist();
+    view();
+  }
+});
+$("#vL").insertAdjacentHTML("afterbegin", '<div class="tools" id="lt"><button id="bx">Back up</button><button id="bi">Restore</button></div>');
+const lib0 = lib;
+lib = function() {
+  lib0();
+  $("#lt").style.display = "";
+};
+const add = (f) => {
+  if (!pc.flags.includes(f)) pc.flags.push(f);
+};
+let xl = [], pend = [];
+function xtext() {
+  const inc = $("#xp") ? $("#xp").checked : true;
+  return JSON.stringify({ app: "coc7-dossier", v: 1, chars: xl.map((c) => {
+    const o = __spreadValues({}, c);
+    delete o.draft;
+    if (!inc) delete o.portrait;
+    return o;
+  }) });
+}
+function exportMod(l) {
+  xl = l;
+  modal("<p><b>Export " + l.length + " investigator" + (l.length > 1 ? "s" : "") + '</b></p><label style="display:block;margin-bottom:8px"><input type="checkbox" id="xp" checked style="width:auto"> Include portraits (larger file)</label><textarea id="xt" rows="5" readonly></textarea><div class="tools"><button class="pri" id="xs">Save file</button><button id="xc">Copy code</button><button id="mx0">Close</button></div><p class="meta">Keep the file somewhere safe. Restore it from the Library tab, on this or any other device.</p>');
+  $("#xt").value = xtext();
+}
+function restoreMod() {
+  modal('<p><b>Restore from backup</b></p><p class="meta">Choose a backup file, or paste a code below.</p><input type="file" id="rf" accept=".json,.txt,application/json,text/plain" style="margin-bottom:8px"><textarea id="rt" rows="4" placeholder="Paste backup code here"></textarea><p id="ie" style="color:var(--blood);margin:6px 0"></p><div class="tools"><button class="pri" id="rg">Read</button><button id="mx0">Cancel</button></div>');
+}
+function importText(t) {
+  const er = (s) => {
+    $("#ie").textContent = s;
+  };
+  let o;
+  try {
+    o = JSON.parse(t);
+  } catch (e) {
+    er("That does not look like a backup.");
+    return;
+  }
+  const a = o && o.chars || (Array.isArray(o) ? o : [o]), ok = a.filter((c) => c && c.id && c.chars && c.skills);
+  if (!ok.length) {
+    er("No investigators found in that backup.");
+    return;
+  }
+  const ex = new Set(store().map((x) => x.id)), m = ok.filter((c) => ex.has(c.id)).length;
+  pend = ok;
+  modal("<p>Found <b>" + ok.length + "</b> investigator" + (ok.length > 1 ? "s" : "") + (m ? "; " + m + " already exist and will be replaced by the backup version." : ".") + '</p><div class="row" style="margin:0"><button id="mx0">Cancel</button><button class="pri" id="ii">Import</button></div>');
+}
+function portrait() {
+  const c = pc, m = mx(), hp = m.hp ? c.cur.hp / m.hp : 0, sn = Math.min(1, c.cur.san / (m.san || 99)), A = 2 * Math.PI * 64, B = 2 * Math.PI * 56, col = hp > 0.66 ? "#5f9d77" : hp > 0.33 ? "#c79a3d" : "#b3392f", dy = c.flags.includes("Dying");
+  return '<div style="text-align:center;margin-bottom:8px"><button id="pt" class="pt' + (hp <= 0.33 ? " low" : "") + (sn < 0.35 ? " mad" : "") + (c.flags.includes("Temp. insane") || c.flags.includes("Indef. insane") ? " insane" : "") + (dy ? " dy" : "") + '" aria-label="Change portrait"><svg viewBox="0 0 140 140" width="150" height="150"><circle cx="70" cy="70" r="64" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="70" cy="70" r="64" fill="none" stroke="' + col + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + A * hp + " " + A + '" transform="rotate(-90 70 70)"/><circle cx="70" cy="70" r="56" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="70" cy="70" r="56" fill="none" stroke="#7a6fb0" stroke-width="3" stroke-linecap="round" stroke-dasharray="' + B * sn + " " + B + '" transform="rotate(-90 70 70)"/></svg><span class="pi" style="' + (c.portrait ? "background-image:url(" + c.portrait + ");" : "") + "filter:grayscale(" + (dy ? 1 : 0) + ") saturate(" + (0.4 + 0.6 * sn).toFixed(2) + ')">' + (c.portrait ? "" : "+") + "</span>" + (c.dead ? '<span class="skull">\u2620</span>' : "") + '</button><input type="file" id="pf" accept="image/*" hidden><div class="meta" style="margin:2px 0 0">HP ' + c.cur.hp + "/" + m.hp + " (" + Math.round(hp * 100) + "%) \xB7 Sanity " + c.cur.san + "/" + m.san + "</div></div>";
+}
+const REF = "<details><summary>Quick combat reference</summary><p><b>Melee:</b> opposed rolls, higher success level wins. Ties: attacker beats Fight Back, Dodge beats attacker. After defending once, later attacks that round get a bonus die.</p><p><b>Firearms:</b> no Dodge. Point-blank (DEX/5 ft): bonus die. Long range (2\xD7): Hard. Extreme range (4\xD7): Extreme. Cover or fast target: penalty die. Firing into melee: penalty die. Aiming a full round: bonus die. 2 or 3 shots: penalty die on each.</p><p><b>Extreme success:</b> maximum damage; impaling weapons add an extra damage roll.</p><p><b>Damage:</b> half max HP or more in one hit is a major wound (CON roll). Max HP or more is instant death. Initiative is by DEX; a ready firearm adds 50.</p></details>";
+const view3 = view;
+view = function() {
+  view3();
+  $("#lt").style.display = pc && !pc.draft ? "none" : "";
+  if (!pc) return;
+  const o = pc.draft ? $("#out") : $("#det"), h = o.querySelector("h2");
+  if (h) h.insertAdjacentHTML("beforebegin", portrait());
+  if (pc.draft) return;
+  const tl = o.querySelector("#un");
+  if (tl) tl.parentElement.insertAdjacentHTML("beforeend", '<button id="dm">Take damage</button><button id="hl">Heal</button><button id="nd">New day</button><button id="xe">Export</button>');
+  const ch = o.querySelector(".chips");
+  if (ch) {
+    const th = Math.max(1, Math.floor(pc.san / 5));
+    ch.insertAdjacentHTML("afterend", '<p class="meta" style="margin:0 0 6px">Sanity lost today: ' + (pc.day || 0) + " of " + th + " (indefinite insanity at " + th + "). Initiative: DEX " + pc.chars.DEX + " (" + (pc.chars.DEX + 50) + " with a ready firearm). Move " + pc.mov + ": " + pc.mov * 5 + " ft per round.</p>");
+  }
+  if (mode.edit && pc.portrait) {
+    const rn = o.querySelector("#rn");
+    if (rn) rn.insertAdjacentHTML("afterend", '<button id="pr">Remove portrait</button>');
+  }
+  const nt = [...o.querySelectorAll("h3")].find((x) => x.textContent == "Notes");
+  if (nt) nt.insertAdjacentHTML("beforebegin", REF);
+};
+function hurt(n) {
+  const c = pc, m = mx(), F = c.flags;
+  snap();
+  let t = "", mj = false;
+  if (n >= m.hp) {
+    c.cur.hp = 0;
+    add("Dying");
+    add("Unconscious");
+    t = "<b>Instant death.</b> Damage equals or exceeds maximum HP.";
+  } else {
+    mj = n >= m.hp >> 1;
+    if (mj) add("Major wound");
+    c.cur.hp = Math.max(0, c.cur.hp - n);
+    t = n + " damage. HP now " + c.cur.hp + ".";
+    if (mj) t += "<br><b>Major wound.</b> Roll CON or fall unconscious.";
+    if (c.cur.hp == 0) {
+      if (F.includes("Major wound")) {
+        add("Dying");
+        add("Unconscious");
+        t += "<br><b>Dying.</b> Roll CON every round. First Aid stabilizes.";
+      } else {
+        add("Unconscious");
+        t += "<br><b>Unconscious</b> at 0 HP. Wakes after a while with 1 HP.";
+      }
+    }
+  }
+  persist();
+  view();
+  msg(t, mj ? '<button id="rcon">Roll CON</button>' : "");
+}
+function heal(k) {
+  const c = pc, m = mx(), F = c.flags, rm = (f) => {
+    const i = F.indexOf(f);
+    if (i >= 0) F.splice(i, 1);
+  };
+  let g = 0, t = "";
+  if (k == "day" && F.includes("Major wound")) {
+    msg("A major wound does not heal by the day. Use the weekly CON recovery.");
+    return;
+  }
+  snap();
+  if (k == "fa") {
+    g = 1;
+    rm("Dying");
+    t = "First Aid: +1 HP. A dying character is stabilized but stays unconscious until Medicine. Once per wound, within an hour.";
+  } else if (k == "med") {
+    g = d(3);
+    rm("Dying");
+    rm("Unconscious");
+    t = "Medicine: +" + g + " HP (needs supplies and an hour).";
+  } else if (k == "day") {
+    g = 1;
+    rm("Dying");
+    rm("Unconscious");
+    t = "A day of rest: +1 HP.";
+  } else {
+    const x = d(100), v = c.chars.CON;
+    g = x <= v / 5 ? d(3) + d(3) : x <= v ? d(3) : 0;
+    if (g) {
+      rm("Dying");
+      rm("Unconscious");
+    }
+    t = "Weekly CON recovery: rolled " + x + " vs " + v + (g ? ", +" + g + " HP." : ", no recovery.");
+  }
+  c.cur.hp = Math.min(m.hp, c.cur.hp + g);
+  if (F.includes("Major wound") && c.cur.hp >= m.hp >> 1) {
+    rm("Major wound");
+    t += " Major wound cleared (HP at half or more).";
+  }
+  persist();
+  view();
+  msg(t + " HP " + c.cur.hp + "/" + m.hp + ".");
+}
+sanity = function() {
+  const m = (mode.sl || "").trim().match(/^(\d+d\d+|\d+)\s*\/\s*(\d+d\d+|\d+)$/i);
+  if (!m) {
+    msg("Pick a loss above or type it as pass/fail, for example 1/1d6.");
+    return;
+  }
+  const x = d(100), s = pc.cur.san, ok = x <= s, L = ev(m[ok ? 1 : 2]), th = Math.max(1, Math.floor(pc.san / 5));
+  snap();
+  pc.cur.san = Math.max(0, s - L);
+  pc.day = (pc.day || 0) + L;
+  let t = "Sanity " + s + ": rolled <b>" + x + "</b>, " + (ok ? "passed" : "failed") + ". Lost <b>" + L + "</b>, now " + pc.cur.san + ".";
+  if (L >= 5) t += "<br>5 or more lost at once: roll INT. On a success the mind grasps the horror: <b>temporary insanity</b> (1d10 hours, starting with a bout of madness).";
+  if (pc.day >= th && L > 0) {
+    add("Indef. insane");
+    t += "<br><b>Indefinite insanity:</b> " + pc.day + " lost today (limit " + th + "). Starts with a bout of madness.";
+  }
+  if (pc.cur.san == 0) t += "<br>Sanity is 0: permanent insanity.";
+  persist();
+  view();
+  msg(t, L >= 5 ? '<button id="rint">Roll INT</button>' : "");
+};
+document.body.addEventListener("change", (e) => {
+  const i = e.target.id;
+  if (i == "xp") $("#xt").value = xtext();
+  else if (i == "rf" && e.target.files[0]) readText(e.target.files[0]).then((t) => {
+    $("#rt").value = t;
+    importText(t);
+  });
+  else if (i == "pf" && e.target.files[0] && pc) {
+    const rd = new FileReader();
+    rd.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const s = Math.min(im.width, im.height), cv = document.createElement("canvas");
+        cv.width = cv.height = 256;
+        cv.getContext("2d").drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 256, 256);
+        pc.portrait = cv.toDataURL("image/jpeg", 0.82);
+        persist();
+        view();
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(e.target.files[0]);
+  }
+});
+document.body.addEventListener("click", async (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  const i = t.id, D = t.dataset;
+  if (i == "pt") {
+    $("#pf").click();
+  } else if (i == "bx") exportMod(store());
+  else if (i == "bi") restoreMod();
+  else if (i == "xe" && pc) exportMod([pc]);
+  else if (i == "rg") importText($("#rt").value);
+  else if (i == "ii") {
+    const map = new Map(store().map((c) => [c.id, c]));
+    pend.forEach((c) => {
+      delete c.draft;
+      map.set(c.id, c);
+    });
+    save([...map.values()]);
+    closeM();
+    lib();
+    msg("Imported " + pend.length + " investigator" + (pend.length > 1 ? "s" : "") + ".");
+  } else if (i == "xc") {
+    const ta = $("#xt");
+    ta.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => {
+      t.textContent = "Copied";
+    }).catch(() => {
+      try {
+        document.execCommand("copy");
+        t.textContent = "Copied";
+      } catch (_) {
+        t.textContent = "Select and copy manually";
+      }
+    });
+  } else if (i == "xs") {
+    const fname = "cthulhu-investigators-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + ".json";
+    let dl = null;
+    try {
+      dl = window.claude && await claude.use("downloads");
+    } catch (_) {
+    }
+    if (dl) {
+      try {
+        await dl.save({ filename: fname, data: $("#xt").value });
+        t.textContent = "Saved";
+      } catch (er) {
+        t.textContent = er && er.code == "declined" ? "Save cancelled" : "Save failed: use Copy code";
+      }
+    } else {
+      const rs = await saveFile(fname, $("#xt").value);
+      t.textContent = rs == "ok" ? "Saved" : rs == "cancel" ? "Save cancelled" : "Save failed: use Copy code";
+    }
+  } else if (pc && !pc.draft) {
+    if (i == "dm") ask("Damage taken", "", (s) => {
+      const n = parseInt(s);
+      if (n > 0) hurt(n);
+    });
+    else if (i == "hl") modal("<p><b>Heal</b></p>" + [["fa", "First Aid (+1 HP)"], ["med", "Medicine (+1d3 HP)"], ["day", "Day of rest (+1 HP)"], ["wk", "Weekly CON recovery (major wound)"]].map(([k, l]) => '<button style="width:100%;margin-bottom:6px" data-hl="' + k + '">' + l + "</button>").join("") + '<button id="mx0" style="width:100%">Cancel</button>');
+    else if (D.hl) {
+      closeM();
+      heal(D.hl);
+    } else if (i == "nd") {
+      pc.day = 0;
+      persist();
+      view();
+      msg("New day: the daily Sanity loss counter is reset.");
+    } else if (i == "pr") {
+      delete pc.portrait;
+      persist();
+      view();
+    } else if (i == "rcon") doRoll("CON", pc.chars.CON, false, false);
+    else if (i == "rint") doRoll("INT", pc.chars.INT, false, false);
+  }
+});
+document.body.insertAdjacentHTML("beforeend", '<div id="fx"></div><div id="fs"></div>');
+function fx(k, ms) {
+  if (k == "shake") {
+    document.body.classList.add("shake");
+    setTimeout(() => document.body.classList.remove("shake"), ms);
+  } else {
+    const f = $("#fs");
+    f.classList.add(k);
+    setTimeout(() => f.classList.remove(k), ms);
+  }
+}
+function fxState() {
+  const f = $("#fx"), on = !!pc && !pc.draft, m = on ? mx() : null;
+  f.classList.toggle("low", on && m.hp > 0 && pc.cur.hp / m.hp <= 0.33);
+  f.classList.toggle("dying", on && pc.flags.includes("Dying"));
+}
+const lib1 = lib;
+lib = function() {
+  lib1();
+  document.querySelectorAll("#lib .lib-item").forEach((el) => {
+    const id = el.dataset.id, b = document.createElement("button");
+    b.className = "bad";
+    b.textContent = "Delete";
+    b.style.marginLeft = "8px";
+    b.onclick = (ev2) => {
+      ev2.stopPropagation();
+      const c = store().find((x) => x.id == id);
+      ask("Delete " + (c ? c.name : "this investigator") + "? This cannot be undone.", null, () => {
+        save(store().filter((x) => x.id != id));
+        lib();
+      }, true);
+    };
+    el.appendChild(b);
+  });
+  fxState();
+};
+const hurt0 = hurt;
+hurt = function(n) {
+  const mj = n >= mx().hp >> 1;
+  hurt0(n);
+  if (n >= mx().hp) {
+    pc.dead = true;
+    persist();
+    view();
+    fx("shake", 600);
+  } else if (mj) fx("shake", 500);
+};
+function loseSan(L, src) {
+  const c = pc, th = Math.max(1, Math.floor(c.san / 5));
+  snap();
+  c.cur.san = Math.max(0, c.cur.san - L);
+  c.day = (c.day || 0) + L;
+  let t = src + " Lost <b>" + L + "</b> Sanity, now " + c.cur.san + ".";
+  if (L >= 5) t += "<br>5 or more at once: roll INT. On a success: <b>temporary insanity</b>.";
+  if (c.day >= th && L > 0) {
+    add("Indef. insane");
+    t += "<br><b>Indefinite insanity:</b> " + c.day + " lost today (limit " + th + ").";
+  }
+  if (c.cur.san == 0) t += "<br>Sanity is 0: permanent insanity.";
+  persist();
+  view();
+  if (L > 0) fx("static", 1e3);
+  msg(t, L >= 5 ? '<button id="rint">Roll INT</button>' : "");
+}
+const sr0 = sanity;
+function sanityRoll() {
+  const b = pc.cur.san;
+  sr0();
+  if (pc && pc.cur.san < b) fx("static", 1e3);
+}
+sanity = function() {
+  modal('<p><b>Sanity check</b></p><p class="meta">Pick the loss on a pass / loss on a fail, then roll.</p><div class="chips">' + SL.map((v) => '<button data-sl="' + v + '" class="' + (mode.sl == v ? "on" : "") + '">' + v + "</button>").join("") + '</div><input id="sl2" placeholder="or type it, for example 1/1d6" value="' + esc(mode.sl || "") + '"><div class="row" style="margin-bottom:0"><button id="mx0">Cancel</button><button class="pri" id="sgo">Roll</button></div>');
+};
+function spellMod() {
+  const L = (l, h) => '<label style="display:block;margin-bottom:6px;font-size:.85rem;color:var(--mute)">' + l + h + "</label>";
+  modal("<p><b>Spells and magic points</b></p>" + L("Magic points cost", '<input id="sm" inputmode="numeric" value="0">') + L("Sanity cost (number or die, optional)", '<input id="ss" placeholder="for example 1d6">') + L("HP cost (optional)", '<input id="sh" inputmode="numeric" value="0">') + '<p id="se2" style="color:var(--blood);margin:4px 0"></p><div class="tools"><button class="pri" id="sc">Cast</button><button id="sg">Regain MP</button><button id="mx0">Cancel</button></div>');
+}
+function cast() {
+  const c = pc, m = mx(), mp = parseInt($("#sm").value) || 0, hp = parseInt($("#sh").value) || 0, st = $("#ss").value.trim();
+  if (st && !/^(\d+d\d+|\d+)$/i.test(st)) {
+    $("#se2").textContent = "Sanity cost: use a number or a die like 1d6.";
+    return;
+  }
+  closeM();
+  snap();
+  let t = "";
+  if (mp > 0) {
+    if (mp > c.cur.mp) {
+      const df = mp - c.cur.mp;
+      c.cur.mp = 0;
+      c.cur.hp = Math.max(0, c.cur.hp - df);
+      add("Unconscious");
+      t += "Not enough magic points: spent them all and lost " + df + " HP.<br>";
+    } else {
+      c.cur.mp -= mp;
+      t += "Spent " + mp + " MP (" + c.cur.mp + "/" + m.mp + " left).<br>";
+      if (c.cur.mp == 0) {
+        add("Unconscious");
+        t += "Magic points at 0: unconscious.<br>";
+      }
+    }
+  }
+  if (hp > 0) {
+    c.cur.hp = Math.max(0, c.cur.hp - hp);
+    t += "Paid " + hp + " HP.<br>";
+  }
+  if (c.cur.hp == 0) add("Unconscious");
+  if (st) {
+    persist();
+    loseSan(ev(st), t);
+  } else {
+    persist();
+    view();
+    msg(t || "Nothing spent.");
+  }
+}
+const view4 = view;
+view = function() {
+  view4();
+  fxState();
+  if (!pc || pc.draft) return;
+  const o = $("#det");
+  if (!mode.edit) {
+    o.querySelectorAll(".trk div").forEach((x) => x.remove());
+    o.querySelectorAll(".trk b").forEach((b) => {
+      b.style.cursor = "default";
+      b.style.textDecoration = "none";
+    });
+    const ch = o.querySelector(".chips");
+    if (ch) {
+      ch.querySelectorAll(".chip:not(.on)").forEach((x) => x.remove());
+      ch.querySelectorAll(".chip").forEach((x) => x.disabled = true);
+      if (!ch.children.length) ch.style.display = "none";
+    }
+  }
+  const sl = o.querySelector("#sl");
+  if (sl) {
+    sl.closest("label").remove();
+    const g = o.querySelector("#bp");
+    if (g) g.closest(".opts").style.gridTemplateColumns = "1fr";
+  }
+  const sc = o.querySelector(".slide");
+  if (sc) sc.remove();
+  const dg = [...o.querySelectorAll("[data-die]")], sn = o.querySelector("#sn");
+  if (sn) sn.insertAdjacentHTML("afterend", '<button id="sd"' + (mode.edit ? " disabled" : "") + ">Sanity drop</button>");
+  if (dg[0]) {
+    const w = document.createElement("div");
+    w.className = "dice";
+    dg[0].parentElement.insertAdjacentElement("afterend", w);
+    dg.forEach((b) => w.appendChild(b));
+  }
+  const hl = o.querySelector("#hl");
+  if (hl) hl.insertAdjacentHTML("afterend", '<button id="sp">Spells</button>');
+  if (mode.edit) {
+    const rn = o.querySelector("#rn");
+    if (rn) rn.insertAdjacentHTML("afterend", '<button id="dd">' + (pc.dead ? "Revive" : "Mark dead") + "</button>");
+  }
+};
+document.body.addEventListener("input", (e) => {
+  if (e.target.id == "sl2") mode.sl = e.target.value;
+});
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  const i = t.id, D = t.dataset;
+  if (D.sl && $("#sl2")) $("#sl2").value = D.sl;
+  if (D.sd) $("#sdv").value = D.sd;
+  if (!pc || pc.draft) return;
+  if (i == "sd") modal('<p><b>Sanity drop</b></p><p class="meta">Lose Sanity without a check. Pick or type a flat number or a die.</p><div class="chips">' + ["1", "2", "3", "5", "10", "1d3", "1d4", "1d6", "1d8", "1d10", "2d6"].map((v) => '<button data-sd="' + v + '">' + v + "</button>").join("") + '</div><input id="sdv" placeholder="3 or 1d6"><p id="se" style="color:var(--blood);margin:6px 0"></p><div class="row" style="margin-bottom:0"><button id="mx0">Cancel</button><button class="pri" id="sdo">Lose Sanity</button></div>');
+  else if (i == "sdo") {
+    const v = $("#sdv").value.trim();
+    if (!/^(\d+d\d+|\d+)$/i.test(v)) {
+      $("#se").textContent = "Use a number or a die, for example 3 or 1d6.";
+      return;
+    }
+    closeM();
+    loseSan(ev(v), "Sanity drop (" + v + ").");
+  } else if (i == "sgo") {
+    mode.sl = $("#sl2").value;
+    closeM();
+    sanityRoll();
+  } else if (i == "sp") spellMod();
+  else if (i == "sc") cast();
+  else if (i == "sg") closeM(), ask("Magic points regained", "1", (s) => {
+    const n = parseInt(s);
+    if (n > 0) {
+      snap();
+      pc.cur.mp = Math.min(mx().mp, pc.cur.mp + n);
+      persist();
+      view();
+      msg("Regained " + n + " MP. Now " + pc.cur.mp + "/" + mx().mp + ".");
+    }
+  });
+  else if (i == "dd") {
+    pc.dead = !pc.dead;
+    persist();
+    view();
+    if (pc.dead) announce("dead");
+  }
+});
+const SPEC = { "Fighting (Axe)": 15, "Fighting (Sword)": 20, "Fighting (Spear)": 20, "Firearms (SMG)": 15, "Firearms (Machine Gun)": 10, "Firearms (Bow)": 15 };
+const baseFor = (n) => {
+  var _a, _b;
+  return (_b = (_a = BASE[n]) != null ? _a : SPEC[n]) != null ? _b : /^Art\/Craft/.test(n) ? 5 : /^Survival/.test(n) ? 10 : /^(Fighting|Firearms)/.test(n) ? 20 : 1;
+};
+Object.keys(BASE).forEach((k) => delete BASE[k]);
+Object.assign(BASE, { "Accounting": 5, "Anthropology": 1, "Appraise": 5, "Archaeology": 1, "Art/Craft (Acting)": 5, "Art/Craft (Photography)": 5, "Art/Craft (Painting)": 5, "Art/Craft (Literature)": 5, "Art/Craft (Technical Drawing)": 5, "Art/Craft (Farming)": 5, "Charm": 15, "Climb": 20, "Cthulhu Mythos": 0, "Disguise": 5, "Drive Auto": 20, "Electrical Repair": 10, "Fast Talk": 5, "Fighting (Brawl)": 25, "Fighting (Axe)": 15, "Fighting (Sword)": 20, "Fighting (Spear)": 20, "Firearms (Handgun)": 20, "Firearms (Rifle/Shotgun)": 25, "Firearms (SMG)": 15, "Firearms (Machine Gun)": 10, "Firearms (Bow)": 15, "First Aid": 30, "History": 5, "Intimidate": 15, "Jump": 20, "Language (Latin)": 1, "Language (French)": 1, "Language (German)": 1, "Law": 5, "Library Use": 20, "Listen": 20, "Locksmith": 1, "Mechanical Repair": 10, "Medicine": 1, "Natural World": 10, "Navigate": 10, "Occult": 5, "Operate Heavy Machinery": 1, "Persuade": 10, "Pilot (Aircraft)": 1, "Pilot (Boat)": 1, "Psychology": 10, "Psychoanalysis": 1, "Ride": 5, "Science (Astronomy)": 1, "Science (Biology)": 1, "Science (Botany)": 1, "Science (Chemistry)": 1, "Science (Engineering)": 1, "Science (Geology)": 1, "Science (Pharmacy)": 1, "Science (Physics)": 1, "Sleight of Hand": 10, "Spot Hidden": 25, "Stealth": 20, "Survival (Wilderness)": 10, "Swim": 20, "Throw": 20, "Track": 10 });
+const RN = { "Survival": "Survival (Wilderness)", "Animal Handling": "Art/Craft (Farming)", "Art/Craft (Other)": "Art/Craft (Music)" };
+Object.values(OCC).forEach((o) => {
+  o.sk = o.sk.map((s) => RN[s] || s);
+  o.sk.forEach((s) => {
+    if (s[0] != "@" && s != "Dodge" && s != "Language (Other)" && BASE[s] == null) BASE[s] = baseFor(s);
+  });
+});
+const LEG = { "Animal Handling": 5, "Art/Craft (Other)": 5, "Language (Other)": 1, "Science (Other)": 1 };
+const norm0 = norm;
+norm = function(c) {
+  var _a;
+  const s = c.skills;
+  if (s) {
+    if (s["Survival"] != null) {
+      s["Survival (Wilderness)"] = Math.max((_a = s["Survival (Wilderness)"]) != null ? _a : 0, s["Survival"]);
+      delete s["Survival"];
+    }
+    for (const k in LEG) if (s[k] != null && s[k] <= LEG[k]) delete s[k];
+  }
+  return norm0(c);
+};
+const view5 = view;
+view = function() {
+  view5();
+  if (!pc) return;
+  const o = pc.draft ? $("#out") : $("#det");
+  o.querySelectorAll(".sk span").forEach((s) => {
+    if (s.textContent.includes("Own Language")) s.textContent = s.textContent.replace("Own Language", "Language (Own)");
+  });
+};
+const FAMS = ["Art/Craft", "Fighting", "Firearms", "Language", "Pilot", "Science", "Survival"];
+function skillMod() {
+  modal('<p><b>Add a skill</b></p><p class="meta">Pick a skill family, then name the specialty. The starting value is filled in for you.</p><div class="chips">' + FAMS.map((f) => '<button data-sf="' + f + '">' + f + "</button>").join("") + '<button data-sf="*">Other</button></div><div class="row" style="margin-bottom:0"><button id="mx0">Cancel</button></div>');
+}
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t || !pc || t.dataset.sf == null) return;
+  const f = t.dataset.sf;
+  closeM();
+  ask(f == "*" ? "Skill name" : f + " specialty (for example " + (f == "Science" ? "Chemistry" : f == "Language" ? "Latin" : "your choice") + ")", "", (s) => {
+    s = s.trim();
+    if (!s) return;
+    const n = f == "*" ? s : f + " (" + s + ")";
+    ask("Starting value for " + n, baseFor(n), (v) => {
+      v = parseInt(v);
+      if (v >= 0 && v <= 99) {
+        snap();
+        pc.skills[n] = v;
+        persist();
+        view();
+      }
+    });
+  });
+});
+document.body.insertAdjacentHTML("beforeend", '<div id="dth" hidden></div>');
+$("#dth").addEventListener("click", () => {
+  $("#dth").hidden = true;
+});
+$("#rp").addEventListener("click", (e) => {
+  if (e.target.closest(".die")) $("#rp").style.display = "none";
+});
+const hpPrev = {};
+function announce(k) {
+  const c = pc, T = { dead: ["DECEASED", "Case closed. The file is stamped and shelved."], dying: ["DYING", "Roll CON every round. First Aid can stabilize. Otherwise the file closes."], down: ["DOWN", "Unconscious at 0 HP. Comes round with 1 HP after a while."] }[k];
+  $("#dth").innerHTML = '<div class="dc"><div class="dh">CASE FILE</div><div class="dn">' + esc(c.name) + '</div><div class="dm">' + esc(c.occ) + ", age " + c.age + '</div><div class="ds ' + k + '">' + T[0] + "</div><p>" + T[1] + "</p><small>Tap to close</small></div>";
+  $("#dth").hidden = false;
+}
+fxState = function() {
+  const f = $("#fx"), on = !!pc && !pc.draft, m = on ? mx() : null, hp = on ? pc.cur.hp : 1;
+  f.classList.toggle("low", on && hp > 0 && m.hp > 0 && hp / m.hp <= 0.33);
+  f.classList.remove("dying");
+  f.classList.toggle("zero", on && hp == 0);
+  f.classList.toggle("dead", on && !!pc.dead);
+  document.body.classList.toggle("deadbody", on && !!pc.dead);
+  if (on) {
+    const p = hpPrev[pc.id];
+    hpPrev[pc.id] = hp;
+    if (!mode.edit && p > 0 && hp == 0) announce(pc.dead ? "dead" : pc.flags.includes("Dying") ? "dying" : "down");
+  }
+};
+const hurt1 = hurt;
+hurt = function(n) {
+  hurt1(n);
+  if (pc && pc.dead) announce("dead");
+};
+let rolling = false, lastX = 0;
+const bp0 = d100bp;
+d100bp = function(b) {
+  lastX = bp0(b);
+  return lastX;
+};
+const msg0 = msg;
+msg = function(h, b) {
+  if (rolling) {
+    rolling = false;
+    h = '<div class="die set">' + lastX + "</div>" + h;
+  }
+  msg0(h, b);
+};
+rollAnim = function(cb, n) {
+  n = n || 100;
+  const p = $("#rp");
+  p.innerHTML = '<div class="die" id="dv">00</div>';
+  p.style.display = "block";
+  const i = setInterval(() => {
+    const e = $("#dv");
+    if (e) e.textContent = r(1, n);
+  }, 70);
+  setTimeout(() => {
+    clearInterval(i);
+    rolling = true;
+    cb();
+    rolling = false;
+  }, 900);
+};
+portrait = function() {
+  const c = pc, m = mx(), hp = m.hp ? c.cur.hp / m.hp : 0, sn = Math.min(1, c.cur.san / (m.san || 99)), col = hp > 0.66 ? "#4f8a62" : hp > 0.33 ? "#b98a2c" : "#a8372c", gr = c.flags.includes("Dying") || c.dead, ins = c.flags.includes("Temp. insane") || c.flags.includes("Indef. insane");
+  const R = (x, w, s, cl) => '<rect x="' + x + '" y="' + x + '" width="' + (160 - 2 * x) + '" height="' + (190 - 2 * x) + '" rx="3" fill="none" stroke="' + cl + '" stroke-width="' + w + '" pathLength="100" stroke-dasharray="' + s + ' 100"/>';
+  return '<div style="text-align:center;margin-bottom:14px"><button id="pt" class="pt polaroid' + (hp > 0 && hp <= 0.33 ? " low" : "") + (sn < 0.35 ? " mad" : "") + (ins ? " insane" : "") + '" aria-label="Change portrait"><svg viewBox="0 0 160 190">' + R(4, 5, 100, "#0002") + R(4, 5, hp * 100, col) + R(11, 3, 100, "#0002") + R(11, 3, sn * 100, "#5b4f95") + '</svg><span class="pi" style="' + (c.portrait ? "background-image:url(" + c.portrait + ");" : "") + "filter:grayscale(" + (gr ? 1 : 0) + ") saturate(" + (0.4 + 0.6 * sn).toFixed(2) + ')">' + (c.portrait ? "" : "+") + '</span><span class="cap">' + esc(c.name) + '</span><i class="tape t1"></i><i class="tape t2"></i>' + (c.dead ? '<span class="skull">\u2620</span>' : "") + '</button><input type="file" id="pf" accept="image/*" hidden><div class="meta" style="margin:8px 0 0">HP ' + c.cur.hp + "/" + m.hp + " (" + Math.round(hp * 100) + "%) \xB7 Sanity " + c.cur.san + "/" + m.san + "</div></div>";
+};
+const view6 = view;
+view = function() {
+  view6();
+  if (!pc || pc.draft) return;
+  const h = $("#det").querySelector("h2");
+  if (!h) return;
+  const sh = h.parentElement, r2 = pc.cur.san / (mx().san || 99);
+  sh.classList.toggle("san1", r2 < 0.75);
+  sh.classList.toggle("san2", r2 < 0.5);
+  sh.classList.toggle("san3", r2 < 0.25);
+  sh.insertAdjacentHTML("afterbegin", '<div class="marg" aria-hidden="true"><span class="m1">it sees you</span><span class="m2">the stars are wrong</span><span class="m3">ia! ia!</span></div>');
+};
+function cropMod(img) {
+  const W = 300, H2 = 285;
+  modal('<p><b>Frame the photo</b></p><p class="meta">Drag the picture to move it. Use the slider to zoom.</p><canvas id="cc" width="300" height="285" style="width:100%;display:block;margin:0 auto 10px;touch-action:none;border:2px solid var(--blood)"></canvas><input type="range" id="cz" min="1" max="4" step="0.02" value="1" style="margin-bottom:10px"><div class="row" style="margin:0"><button id="mx0">Cancel</button><button class="pri" id="cok">Use photo</button></div>');
+  const cv = $("#cc"), cx = cv.getContext("2d"), base = Math.max(W / img.width, H2 / img.height);
+  let z = 1, ox = (W - img.width * base) / 2, oy = (H2 - img.height * base) / 2, dr = null;
+  const draw = () => {
+    const s = base * z, w = img.width * s, h = img.height * s;
+    ox = Math.min(0, Math.max(W - w, ox));
+    oy = Math.min(0, Math.max(H2 - h, oy));
+    cx.fillStyle = "#000";
+    cx.fillRect(0, 0, W, H2);
+    cx.drawImage(img, ox, oy, w, h);
+  };
+  draw();
+  cv.onpointerdown = (e) => {
+    dr = [e.clientX, e.clientY, ox, oy];
+    cv.setPointerCapture(e.pointerId);
+  };
+  cv.onpointerup = () => {
+    dr = null;
+  };
+  cv.onpointermove = (e) => {
+    if (!dr) return;
+    const k = W / cv.getBoundingClientRect().width;
+    ox = dr[2] + (e.clientX - dr[0]) * k;
+    oy = dr[3] + (e.clientY - dr[1]) * k;
+    draw();
+  };
+  $("#cz").oninput = (e) => {
+    const nz = +e.target.value;
+    ox = W / 2 - (W / 2 - ox) * nz / z;
+    oy = H2 / 2 - (H2 / 2 - oy) * nz / z;
+    z = nz;
+    draw();
+  };
+}
+document.body.addEventListener("change", (e) => {
+  if (e.target.id != "pf" || !e.target.files[0] || !pc) return;
+  e.stopPropagation();
+  const rd = new FileReader();
+  rd.onload = () => {
+    const im = new Image();
+    im.onload = () => cropMod(im);
+    im.src = rd.result;
+  };
+  rd.readAsDataURL(e.target.files[0]);
+  e.target.value = "";
+}, true);
+document.body.addEventListener("click", (e) => {
+  if (e.target.id == "cok" && pc) {
+    pc.portrait = $("#cc").toDataURL("image/jpeg", 0.85);
+    closeM();
+    persist();
+    view();
+  }
+});
+document.body.insertAdjacentHTML("beforeend", '<div id="d3" hidden></div>');
+const rollAnim2 = rollAnim, SZ = { 4: 0.9, 6: 0.95, 8: 0.75, 10: 0.62, 12: 0.62, 20: 0.5 };
+let R3 = null, sc3 = null, raf3 = 0, dieUp = false, defer = false, pendM = null;
+const msg1 = msg;
+msg = function(h, b) {
+  if (defer) {
+    pendM = [h, b];
+    return;
+  }
+  if (rolling) dieUp = true;
+  msg1(h, b);
+};
+function hide3D() {
+  $("#d3").hidden = true;
+  $("#rp").style.display = "none";
+  dieUp = false;
+  cancelAnimationFrame(raf3);
+}
+document.addEventListener("click", (e) => {
+  if (!dieUp) return;
+  if ($("#rp").style.display == "none") {
+    dieUp = false;
+    return;
+  }
+  if (e.target.closest("#rp button")) return;
+  e.stopPropagation();
+  e.preventDefault();
+  hide3D();
+}, true);
+$("#rp").addEventListener("click", (e) => {
+  if (e.target.id == "x") hide3D();
+});
+function dieGeo(k) {
+  if (k == 10) {
+    const V = (x, y, z) => new THREE.Vector3(x * 1.1, y * 1.1, z * 1.1), h = 0.10557, P = [], R = [];
+    for (let j = 0; j < 10; j++) R.push(V(Math.cos(j * Math.PI / 5), Math.sin(j * Math.PI / 5), j % 2 ? -h : h));
+    const N = V(0, 0, 1), S = V(0, 0, -1);
+    for (let i = 0; i < 5; i++) {
+      [[N, R[2 * i], R[2 * i + 1], R[(2 * i + 2) % 10]], [S, R[2 * i + 1], R[(2 * i + 2) % 10], R[(2 * i + 3) % 10]]].forEach((q) => P.push(q[0], q[1], q[2], q[0], q[2], q[3]));
+    }
+    return new THREE.BufferGeometry().setFromPoints(P);
+  }
+  return { 4: () => new THREE.TetrahedronGeometry(1.25), 6: () => new THREE.BoxGeometry(1.5, 1.5, 1.5), 8: () => new THREE.OctahedronGeometry(1.2), 12: () => new THREE.DodecahedronGeometry(1.1), 20: () => new THREE.IcosahedronGeometry(1.2) }[k]();
+}
+function mkDie(k, labels) {
+  const g0 = dieGeo(k), g = g0.index ? g0.toNonIndexed() : g0, pos = g.attributes.position, per = { 4: 1, 6: 2, 8: 1, 10: 2, 12: 3, 20: 1 }[k], grp = new THREE.Group(), faces = [];
+  grp.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 15129016, roughness: 0.55, flatShading: true, side: THREE.DoubleSide })));
+  grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: 3811860 })));
+  for (let f = 0; f < pos.count / (3 * per); f++) {
+    const vs = [], un = [];
+    for (let i = 0; i < 3 * per; i++) vs.push(new THREE.Vector3().fromBufferAttribute(pos, f * 3 * per + i));
+    vs.forEach((v) => {
+      if (!un.some((w) => w.distanceTo(v) < 1e-4)) un.push(v);
+    });
+    const c = un.reduce((a, b) => a.add(b), new THREE.Vector3()).multiplyScalar(1 / un.length), n = new THREE.Vector3().subVectors(vs[1], vs[0]).cross(new THREE.Vector3().subVectors(vs[2], vs[0])).normalize();
+    if (n.dot(c) < 0) n.negate();
+    const u = vs[0].clone().sub(c);
+    u.addScaledVector(n, -u.dot(n)).normalize();
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(u, n), u, n));
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 128;
+    const x = cv.getContext("2d"), L = String(labels[f]);
+    x.fillStyle = "#7a1d16";
+    x.font = "bold " + (L.length > 1 ? 62 : 88) + "px Georgia,serif";
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.fillText(L, 64, 68);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(SZ[k], SZ[k]), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
+    m.position.copy(c).addScaledVector(n, 0.012);
+    m.quaternion.copy(q);
+    grp.add(m);
+    faces.push(q);
+  }
+  return { grp, faces };
+}
+const view7 = view;
+view = function() {
+  view7();
+  if (!pc || pc.draft) return;
+  const h = $("#det").querySelector("h2");
+  if (!h) return;
+  h.parentElement.insertAdjacentHTML("afterbegin", '<div class="ftab">CASE FILE No. ' + String(parseInt(String(pc.id).slice(-4)) || 0).padStart(4, "0") + '</div><div class="cstamp">CONFIDENTIAL</div>');
+};
+function unstick() {
+  cancelAnimationFrame(raf3);
+  $("#d3").hidden = true;
+  if (pendM) {
+    msg1(pendM[0], pendM[1]);
+    pendM = null;
+  }
+}
+$("#d3").addEventListener("click", () => {
+  if (!dieUp) unstick();
+});
+const qmul3 = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const qrot3 = (q, v) => {
+  const x = q[0], y = q[1], z = q[2], w = q[3], tx = 2 * (y * v[2] - z * v[1]), ty = 2 * (z * v[0] - x * v[2]), tz = 2 * (x * v[1] - y * v[0]);
+  return [v[0] + w * tx + y * tz - z * ty, v[1] + w * ty + z * tx - x * tz, v[2] + w * tz + x * ty - y * tx];
+};
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function impulse3(b, r2, J) {
+  b.v[0] += J[0];
+  b.v[1] += J[1];
+  b.v[2] += J[2];
+  const t = cross3(r2, J);
+  b.w[0] += b.iI * t[0];
+  b.w[1] += b.iI * t[1];
+  b.w[2] += b.iI * t[2];
+}
+function hit3(b, rs, P) {
+  const n = P[0], d2 = P[1], e = P[2], mu = P[3];
+  let md = 0, any = false;
+  for (let k = 0; k < rs.length; k++) {
+    const r2 = rs[k], dep = d2 - (n[0] * (b.p[0] + r2[0]) + n[1] * (b.p[1] + r2[1]) + n[2] * (b.p[2] + r2[2]));
+    if (dep < -4e-3) continue;
+    any = true;
+    if (dep > md) md = dep;
+    let vc = cross3(b.w, r2);
+    vc = [vc[0] + b.v[0], vc[1] + b.v[1], vc[2] + b.v[2]];
+    const vn = dot3(vc, n);
+    if (vn >= 0) continue;
+    const rn = cross3(r2, n), den = 1 + b.iI * dot3(rn, rn), jn = -(1 + (vn < -2 ? e : 0)) * vn / den;
+    impulse3(b, r2, [n[0] * jn, n[1] * jn, n[2] * jn]);
+    vc = cross3(b.w, r2);
+    vc = [vc[0] + b.v[0], vc[1] + b.v[1], vc[2] + b.v[2]];
+    const vn2 = dot3(vc, n), vt = [vc[0] - n[0] * vn2, vc[1] - n[1] * vn2, vc[2] - n[2] * vn2], s = Math.hypot(vt[0], vt[1], vt[2]);
+    if (s > 1e-5) {
+      const t = [vt[0] / s, vt[1] / s, vt[2] / s], rt = cross3(r2, t), dn = 1 + b.iI * dot3(rt, rt), jt = Math.min(s / dn, mu * jn);
+      impulse3(b, r2, [-t[0] * jt, -t[1] * jt, -t[2] * jt]);
+    }
+  }
+  if (md > 0) {
+    b.p[0] += n[0] * md;
+    b.p[1] += n[1] * md;
+    b.p[2] += n[2] * md;
+  }
+  return any;
+}
+function simDice(B, hw, hh, P0) {
+  const P = Object.assign({ gd: 0.9, wd: 1.8, e: 0.36, mu: 0.6 }, P0 || {}), dt = 1 / 240, G = 34, fr = B.map(() => []);
+  let calm = 0, s = 0;
+  for (; s < 1700; s++) {
+    B.forEach((b) => {
+      b.v[1] -= G * dt;
+      b.p[0] += b.v[0] * dt;
+      b.p[1] += b.v[1] * dt;
+      b.p[2] += b.v[2] * dt;
+      const dq = qmul3([b.w[0], b.w[1], b.w[2], 0], b.q);
+      for (let i = 0; i < 4; i++) b.q[i] += 0.5 * dt * dq[i];
+      const l = Math.hypot(b.q[0], b.q[1], b.q[2], b.q[3]);
+      b.q = b.q.map((x) => x / l);
+      const rs = b.V.map((v) => qrot3(b.q, v));
+      if (!b.ins && Math.abs(b.p[0]) < hw - b.R && Math.abs(b.p[2]) < hh - b.R) b.ins = true;
+      if (!b.ins && s > 360) b.ins = true;
+      const pl = [[[0, 1, 0], 0, P.e, P.mu]];
+      if (b.ins) pl.push([[1, 0, 0], -hw, 0.5, 0.2], [[-1, 0, 0], -hw, 0.5, 0.2], [[0, 0, 1], -hh, 0.5, 0.2], [[0, 0, -1], -hh, 0.5, 0.2]);
+      let fl2 = false;
+      for (let it = 0; it < 5; it++) pl.forEach((p, i) => {
+        if (hit3(b, rs, p) && i == 0) fl2 = true;
+      });
+      if (fl2) {
+        const kv = Math.exp(-P.gd * dt), kw = Math.exp(-P.wd * dt);
+        b.v[0] *= kv;
+        b.v[2] *= kv;
+        b.w = b.w.map((x) => x * kw);
+      }
+      if (s > 840) {
+        b.v = b.v.map((x) => x * 0.985);
+        b.w = b.w.map((x) => x * 0.985);
+      }
+    });
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+      const a = B[i], b = B[j], dx = b.p[0] - a.p[0], dz = b.p[2] - a.p[2], dd = Math.hypot(dx, dz), m = (a.R + b.R) * 0.92;
+      if (dd < m && dd > 1e-6 && Math.abs(a.p[1] - b.p[1]) < m) {
+        const nx = dx / dd, nz = dz / dd, ov = (m - dd) / 2;
+        a.p[0] -= nx * ov;
+        a.p[2] -= nz * ov;
+        b.p[0] += nx * ov;
+        b.p[2] += nz * ov;
+        const rv = (b.v[0] - a.v[0]) * nx + (b.v[2] - a.v[2]) * nz;
+        if (rv < 0) {
+          a.v[0] += rv * nx * 0.9;
+          a.v[2] += rv * nz * 0.9;
+          b.v[0] -= rv * nx * 0.9;
+          b.v[2] -= rv * nz * 0.9;
+        }
+      }
+    }
+    if (s % 4 == 0) B.forEach((b, i) => fr[i].push([...b.p, ...b.q]));
+    const still = B.every((b) => Math.hypot(...b.v) < 0.06 && Math.hypot(...b.w) < 0.25);
+    calm = still ? calm + 1 : 0;
+    if (calm > 60) {
+      let ok = true;
+      B.forEach((b) => {
+        const rs = b.V.map((v) => qrot3(b.q, v)), ys = rs.map((r2) => b.p[1] + r2[1]), my = Math.min(...ys);
+        if (ys.filter((y) => y < my + 0.03).length < 3 || Math.abs(my) > 0.06) {
+          ok = false;
+          if ((b.kick = (b.kick || 0) + 1) < 6) {
+            b.w = [b.w[0] + (Math.random() - 0.5) * 5, b.w[1] + (Math.random() - 0.5) * 5, b.w[2] + (Math.random() - 0.5) * 5];
+            b.v[1] += 1.2;
+          }
+        }
+      });
+      if (ok || calm > 400) break;
+      calm = 0;
+    }
+  }
+  return { fr, steps: s };
+}
+function setLabel(m, txt) {
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 128;
+  const x = cv.getContext("2d"), L = String(txt);
+  x.fillStyle = "#7a1d16";
+  x.font = "bold " + (L.length > 1 ? 62 : 88) + "px Georgia,serif";
+  x.textAlign = "center";
+  x.textBaseline = "middle";
+  x.fillText(L, 64, 68);
+  if (m.material.map) m.material.map.dispose();
+  m.material.map = new THREE.CanvasTexture(cv);
+  m.material.needsUpdate = true;
+}
+rollAnim = function(cb, n) {
+  n = n || 100;
+  dieUp = false;
+  if (!window.THREE || ![4, 6, 8, 10, 12, 20, 100].includes(n)) return rollAnim2(cb, n);
+  let called = false;
+  try {
+    const ov = $("#d3");
+    ov.hidden = false;
+    $("#rp").style.display = "none";
+    if (!R3) {
+      R3 = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+      ov.appendChild(R3.domElement);
+    }
+    cancelAnimationFrame(raf3);
+    if (sc3) sc3.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        if (o.material.map) o.material.map.dispose();
+        o.material.dispose();
+      }
+    });
+    const W = innerWidth, H2 = innerHeight, asp = W / H2, tn = Math.tan(20 * Math.PI / 180), hh = asp < 1 ? 3.6 / asp : 3.6, hw = hh * asp, d2 = hh / tn;
+    R3.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    R3.setSize(W, H2);
+    const seq = (k) => Array.from({ length: k }, (_, i) => i + 1), TL = ["00", "10", "20", "30", "40", "50", "60", "70", "80", "90"], UL = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    let specs;
+    sc3 = new THREE.Scene();
+    sc3.add(new THREE.AmbientLight(16777215, 0.75));
+    const dl = new THREE.DirectionalLight(16769712, 0.9);
+    dl.position.set(-3, 8, 4);
+    sc3.add(dl);
+    const cam = new THREE.PerspectiveCamera(40, asp, 0.1, 200);
+    cam.up.set(0, 0, -1);
+    cam.position.set(0, d2, 1e-3);
+    cam.lookAt(0, 0, 0);
+    lastT = null;
+    defer = true;
+    called = true;
+    cb();
+    defer = false;
+    const v = lastX;
+    if (n == 100 && !lastT) {
+      lastT = [v == 100 ? 0 : Math.floor(v / 10)];
+      lastU = v % 10;
+    }
+    const ix = n == 100 ? [...lastT, lastU] : [v - 1];
+    specs = n == 100 ? [...lastT.map(() => ({ k: 10, l: TL })), { k: 10, l: UL }] : [{ k: n, l: seq(n) }];
+    const c2 = document.createElement("canvas");
+    c2.width = c2.height = 64;
+    const g2 = c2.getContext("2d"), gr = g2.createRadialGradient(32, 32, 2, 32, 32, 32);
+    gr.addColorStop(0, "rgba(0,0,0,.7)");
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    g2.fillStyle = gr;
+    g2.fillRect(0, 0, 64, 64);
+    const sTex = new THREE.CanvasTexture(c2);
+    const D = specs.map((s, i) => {
+      const o = mkDie(s.k, s.l), g = o.grp.children[0].geometry, pa = g.attributes.position, vs = [];
+      for (let j = 0; j < pa.count; j++) {
+        const p = [pa.getX(j), pa.getY(j), pa.getZ(j)];
+        if (!vs.some((w) => Math.hypot(w[0] - p[0], w[1] - p[1], w[2] - p[2]) < 1e-4)) vs.push(p);
+      }
+      const n0 = new THREE.Vector3(0, 0, 1).applyQuaternion(o.faces[0]);
+      o.vs = vs;
+      o.cr = Math.max(...vs.map((p) => Math.hypot(p[0], p[1], p[2])));
+      o.rho = o.grp.children[2].position.dot(n0) - 0.012;
+      o.lab = s.l;
+      o.tgt = ix[i];
+      o.fn = o.faces.map((q) => qrot3([q.x, q.y, q.z, q.w], [0, 0, 1]));
+      o.sh = new THREE.Mesh(new THREE.CircleGeometry(o.cr, 24), new THREE.MeshBasicMaterial({ map: sTex, transparent: true, depthWrite: false }));
+      o.sh.rotation.x = -Math.PI / 2;
+      o.sh.position.y = 0.02;
+      sc3.add(o.sh, o.grp);
+      return o;
+    });
+    const rnd = () => Math.random() - 0.5, e = Math.floor(Math.random() * 3), sp = 10 + Math.random() * 4;
+    const B = D.map((o, i) => {
+      const N = D.length, lim = (e == 2 ? hw : hh) * 0.7, off = (i - (N - 1) / 2) * Math.min(2.8, 2 * lim / Math.max(1, N - 1)), st = i * 1.7, sq = sp + st * 1.6;
+      let x, z, vx, vz;
+      if (e == 2) {
+        x = off + rnd() * 0.6;
+        z = hh + 2.5 + st;
+        vx = rnd() * 5;
+        vz = -sq;
+      } else {
+        const sg = e == 0 ? -1 : 1;
+        x = sg * (hw + 2.5 + st);
+        z = off + rnd() * 0.6;
+        vx = -sg * sq;
+        vz = rnd() * 5;
+      }
+      const ax = [rnd(), rnd(), rnd()], al = Math.hypot(ax[0], ax[1], ax[2]) || 1, a = Math.random() * 6, s = Math.sin(a / 2);
+      return { V: o.vs, R: o.cr * 0.85, iI: 1 / (0.4 * o.cr * o.cr), p: [x, o.rho * 0.6 + 1.6 + Math.random(), z], q: [ax[0] / al * s, ax[1] / al * s, ax[2] / al * s, Math.cos(a / 2)], v: [vx, 1 + Math.random() * 2, vz], w: [rnd() * 50, rnd() * 50, rnd() * 50], ins: false };
+    });
+    const S = simDice(B, hw, hh);
+    D.forEach((o, i) => {
+      const f = S.fr[i], L = f[f.length - 1], q = L.slice(3);
+      let up = 0, best = -2;
+      o.fn.forEach((nv, k) => {
+        const y = qrot3(q, nv)[1];
+        if (y > best) {
+          best = y;
+          up = k;
+        }
+      });
+      const nw = qrot3(q, o.fn[up]), ax = cross3(nw, [0, 1, 0]), sn = Math.hypot(ax[0], ax[1], ax[2]), h2 = Math.atan2(sn, nw[1]) / 2;
+      let qf = q;
+      if (sn > 1e-6) {
+        const s2 = Math.sin(h2) / sn;
+        qf = qmul3([ax[0] * s2, ax[1] * s2, ax[2] * s2, Math.cos(h2)], q);
+      }
+      if (q[0] * qf[0] + q[1] * qf[1] + q[2] * qf[2] + q[3] * qf[3] < 0) qf = qf.map((x) => -x);
+      for (let t = 1; t <= 14; t++) {
+        const u = t / 14, m = q.map((x, j) => x * (1 - u) + qf[j] * u), l = Math.hypot(m[0], m[1], m[2], m[3]);
+        f.push([L[0], L[1] + (o.rho - L[1]) * u, L[2], m[0] / l, m[1] / l, m[2] / l, m[3] / l]);
+      }
+      const arr = [...o.lab], t0 = o.tgt;
+      [arr[up], arr[t0]] = [arr[t0], arr[up]];
+      arr.forEach((txt, k) => setLabel(o.grp.children[2 + k], txt));
+    });
+    if (n == 100 && D.length > 2) {
+      const ch = lastT.findIndex((t) => (t * 10 + lastU || 100) == v);
+      D.forEach((o, i) => {
+        if (i < lastT.length && i != ch) o.grp.children[0].material.color.set(9406062);
+      });
+    }
+    let tm = 0;
+    const step = (now) => {
+      try {
+        if (!tm) tm = now;
+        const idx = Math.floor((now - tm) / 1e3 * 60);
+        let fin = true;
+        D.forEach((o, i) => {
+          const f = S.fr[i], k = Math.min(idx, f.length - 1), q = f[k];
+          if (k < f.length - 1) fin = false;
+          o.grp.position.set(q[0], q[1], q[2]);
+          o.grp.quaternion.set(q[3], q[4], q[5], q[6]);
+          const hg = Math.max(0, q[1] - o.rho);
+          o.sh.position.set(q[0], 0.02, q[2]);
+          o.sh.scale.setScalar(1 + hg * 0.06);
+          o.sh.material.opacity = Math.max(0.15, 1 - hg * 0.12);
+        });
+        R3.render(sc3, cam);
+        if (fin) {
+          dieUp = true;
+          if (pendM) {
+            msg1(pendM[0], pendM[1]);
+            pendM = null;
+          }
+        } else raf3 = requestAnimationFrame(step);
+      } catch (e2) {
+        unstick();
+      }
+    };
+    raf3 = requestAnimationFrame(step);
+  } catch (err) {
+    defer = false;
+    if (called) unstick();
+    else {
+      $("#d3").hidden = true;
+      return rollAnim2(cb, n);
+    }
+  }
+};
+Object.keys(BASE).forEach((k) => {
+  if (/^(Art\/Craft|Science|Language) \(|^Fighting \((Axe|Sword|Spear)\)|^Firearms \((SMG|Machine Gun|Bow)\)/.test(k)) delete BASE[k];
+});
+Object.assign(BASE, { "Art/Craft": 5, "Science": 1, "Language (Other)": 1 });
+const MN2 = (s) => /^Science \(/.test(s) ? "Science" : /^Art\/Craft \(/.test(s) ? "Art/Craft" : /^Language \((Latin|French|German)\)/.test(s) ? "Language (Other)" : /^Fighting \((Axe|Sword|Spear)\)/.test(s) ? "Fighting (Brawl)" : s;
+Object.values(OCC).forEach((o) => {
+  o.sk = o.sk.map(MN2);
+});
+ACA.forEach((s, i) => {
+  ACA[i] = MN2(s);
+});
+const OLDB = { "Art/Craft (Acting)": 5, "Art/Craft (Photography)": 5, "Art/Craft (Painting)": 5, "Art/Craft (Literature)": 5, "Art/Craft (Technical Drawing)": 5, "Art/Craft (Farming)": 5, "Art/Craft (Music)": 5, "Science (Astronomy)": 1, "Science (Biology)": 1, "Science (Botany)": 1, "Science (Chemistry)": 1, "Science (Engineering)": 1, "Science (Geology)": 1, "Science (Pharmacy)": 1, "Science (Physics)": 1, "Language (Latin)": 1, "Language (French)": 1, "Language (German)": 1, "Fighting (Axe)": 15, "Fighting (Sword)": 20, "Fighting (Spear)": 20, "Firearms (SMG)": 15, "Firearms (Machine Gun)": 10, "Firearms (Bow)": 15 };
+const norm2 = norm;
+norm = function(c) {
+  if (!c.weapons) c.weapons = ["Unarmed", ".38 revolver"].map((n) => {
+    const w = WL.find((x) => x[0] == n);
+    return { n: w[0], s: w[1], dmg: w[2], mel: w[3], rng: w[4], am: w[5], amx: w[5] };
+  });
+  if (c.skills) {
+    for (const k in OLDB) if (c.skills[k] != null && c.skills[k] <= OLDB[k]) delete c.skills[k];
+  }
+  return norm2(c);
+};
+spent = function(c) {
+  let s = 0;
+  for (const k in c.skills) {
+    if (k == "Cthulhu Mythos") continue;
+    const b = k == "Dodge" ? c.chars.DEX >> 1 : k == "Own Language" ? c.chars.EDU : k == "Credit Rating" ? 0 : baseFor(k);
+    s += c.skills[k] - b;
+  }
+  return s;
+};
+function skillEdit(k) {
+  const ren = /^(Art\/Craft|Science|Language|Survival|Pilot|Fighting|Firearms)/.test(k) || BASE[k] == null, L = "display:block;margin-bottom:6px;font-size:.85rem;color:var(--mute)";
+  modal('<p><b>Edit skill</b></p><label style="' + L + '">Name' + (ren ? "" : " (fixed)") + '<input id="sn2" value="' + esc(k) + '"' + (ren ? "" : " disabled") + '></label><label style="' + L + '">Value<input id="sv3" inputmode="numeric" value="' + pc.skills[k] + '"></label><p id="se3" style="color:var(--blood);margin:4px 0"></p><div class="tools"><button class="pri" id="sok" data-k="' + esc(k) + '">Save</button>' + (BASE[k] == null ? '<button class="bad" id="sdl" data-k="' + esc(k) + '">Delete</button>' : "") + '<button id="mx0">Cancel</button></div>');
+}
+document.body.addEventListener("click", (e) => {
+  const s = e.target.closest(".sk[data-r]");
+  if (s && pc && (pc.draft || mode.edit)) {
+    e.stopPropagation();
+    skillEdit(s.dataset.r);
+  }
+}, true);
+const ADJL = { hp: "HP", mp: "Magic points", san: "Sanity", luck: "Luck" };
+let adj = { k: "hp", sg: -1 };
+function adjSum() {
+  const c = pc, m = mx(), k = adj.k, a = parseInt($("#av").value) || 0, cur2 = c.cur[k], dl = adj.sg * a, nv = Math.max(0, Math.min(m[k], cur2 + dl));
+  let t = ADJL[k] + " " + cur2 + " \u2192 " + nv + (dl ? dl < 0 ? " (lose " + -dl + ")" : " (gain " + dl + ")" : "");
+  if (dl < 0) {
+    if (k == "hp") {
+      if (-dl >= m.hp) t += ". Instant death.";
+      else if (-dl >= m.hp >> 1) t += ". Major wound: CON roll.";
+      else if (-dl >= cur2) t += ". Down at 0 HP.";
+    } else if (k == "san") {
+      if (-dl >= 5) t += ". 5 or more at once: INT roll for temporary insanity.";
+      if ((c.day || 0) - dl >= Math.max(1, Math.floor(c.san / 5))) t += " Reaches the daily limit: indefinite insanity.";
+    } else if (k == "mp" && -dl > cur2) t += ". Overspent: " + (-dl - cur2) + " HP is lost too.";
+  }
+  $("#as").textContent = t;
+}
+function adjMod() {
+  const k = adj.k;
+  modal("<p><b>Change " + ADJL[k] + '</b></p><p class="meta">Now <b>' + pc.cur[k] + "</b> of " + mx()[k] + '. Enter the total change; the rules apply to the whole amount.</p><div class="tools"><button class="on" data-sg="-1">Lose</button><button data-sg="1">Gain</button></div><input id="av" inputmode="numeric" placeholder="amount"><div class="chips" style="margin:8px 0">' + [1, 2, 3, 5, 10].map((v) => '<button data-qa="' + v + '">+' + v + "</button>").join("") + '</div><p id="as" class="meta" style="min-height:2.6em"></p><div class="row" style="margin:0"><button id="mx0">Cancel</button><button class="pri" id="aok">Confirm</button></div>');
+  adjSum();
+}
+function adjApply(k, dl) {
+  if (!dl) return;
+  const c = pc, m = mx(), cur2 = c.cur[k], rmf = (f) => {
+    const i = c.flags.indexOf(f);
+    if (i >= 0) c.flags.splice(i, 1);
+  };
+  if (k == "hp") {
+    if (dl < 0) hurt(-dl);
+    else {
+      snap();
+      c.cur.hp = Math.min(m.hp, cur2 + dl);
+      rmf("Dying");
+      rmf("Unconscious");
+      if (c.cur.hp >= m.hp >> 1) rmf("Major wound");
+      persist();
+      view();
+      msg("HP restored: " + cur2 + " to " + c.cur.hp + ".");
+    }
+  } else if (k == "san") {
+    if (dl < 0) loseSan(-dl, "Sanity lowered.");
+    else {
+      snap();
+      c.cur.san = Math.min(m.san, cur2 + dl);
+      persist();
+      view();
+      msg("Sanity restored: " + cur2 + " to " + c.cur.san + ".");
+    }
+  } else if (k == "mp") {
+    snap();
+    if (dl < 0) {
+      const sp = -dl;
+      if (sp > cur2) {
+        c.cur.mp = 0;
+        add("Unconscious");
+        persist();
+        view();
+        hurt(sp - cur2);
+      } else {
+        c.cur.mp = cur2 - sp;
+        let t = "Spent " + sp + " MP (" + c.cur.mp + "/" + m.mp + " left).";
+        if (c.cur.mp == 0) {
+          add("Unconscious");
+          t += " Magic points at 0: unconscious.";
+        }
+        persist();
+        view();
+        msg(t);
+      }
+    } else {
+      c.cur.mp = Math.min(m.mp, cur2 + dl);
+      persist();
+      view();
+      msg("Magic points restored to " + c.cur.mp + "/" + m.mp + ".");
+    }
+  } else {
+    snap();
+    c.cur.luck = Math.max(0, Math.min(99, cur2 + dl));
+    persist();
+    view();
+    msg("Luck: " + cur2 + " to " + c.cur.luck + ".");
+  }
+}
+document.body.addEventListener("input", (e) => {
+  if (e.target.id == "av") adjSum();
+});
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  const D = t.dataset, i = t.id;
+  if (D.adj && pc && !pc.draft) {
+    adj = { k: D.adj, sg: -1 };
+    adjMod();
+  } else if (D.sg != null && $("#av")) {
+    adj.sg = +D.sg;
+    document.querySelectorAll("[data-sg]").forEach((b) => b.classList.toggle("on", b === t));
+    adjSum();
+  } else if (D.qa && $("#av")) {
+    $("#av").value = (parseInt($("#av").value) || 0) + +D.qa;
+    adjSum();
+  } else if (i == "aok" && pc) {
+    const a = parseInt($("#av").value) || 0;
+    closeM();
+    adjApply(adj.k, adj.sg * a);
+  } else if (i == "mn2" && pc) modal("<p><b>More</b></p>" + (pc.dead ? '<button id="rv" class="pri" style="width:100%;margin-bottom:6px">Revive (back to 1 HP)</button>' : "") + '<button id="hl" style="width:100%;margin-bottom:6px">Heal and recovery</button><button id="xe" style="width:100%;margin-bottom:6px">Export this character</button><button id="ab2" style="width:100%;margin-bottom:6px">About and help</button><button id="mx0" style="width:100%">Close</button>');
+  else if (i == "sok" && pc) {
+    const k = D.k, c = pc, v = parseInt($("#sv3").value), nn = $("#sn2").value.trim();
+    if (!(v >= 0 && v <= 99)) {
+      $("#se3").textContent = "Value must be 0 to 99.";
+      return;
+    }
+    if (nn && nn != k && c.skills[nn] != null) {
+      $("#se3").textContent = "A skill with that name already exists.";
+      return;
+    }
+    snap();
+    if (nn && nn != k) {
+      c.skills[nn] = v;
+      delete c.skills[k];
+      if (c.ticks[k]) {
+        c.ticks[nn] = 1;
+        delete c.ticks[k];
+      }
+      (c.weapons || []).forEach((w) => {
+        if (w.s == k) w.s = nn;
+      });
+    } else c.skills[k] = v;
+    closeM();
+    persist();
+    view();
+  } else if (i == "sdl" && pc) {
+    snap();
+    delete pc.skills[D.k];
+    delete pc.ticks[D.k];
+    closeM();
+    persist();
+    view();
+  }
+});
+document.body.addEventListener("click", (e) => {
+  const h = e.target.closest("h2");
+  if (h && pc && mode.edit && h.closest(".sheet")) ask("Name", pc.name, (n) => {
+    n = n.trim();
+    if (n) {
+      pc.name = n;
+      persist();
+      view();
+    }
+  });
+});
+const view8 = view;
+view = function() {
+  if (pc && pc.weapons) pc.weapons.forEach((w) => {
+    if (pc.skills[w.s] == null) pc.skills[w.s] = baseFor(w.s);
+  });
+  view8();
+  if (!pc || pc.draft) return;
+  const o = $("#det");
+  const un = o.querySelector("#un");
+  if (un) un.parentElement.remove();
+  const bk = o.querySelector("#bk");
+  if (bk) bk.remove();
+  const sn = o.querySelector("#sn");
+  if (sn) sn.parentElement.remove();
+  if (!mode.edit) o.querySelectorAll(".trk").forEach((t) => {
+    const l = t.querySelector("span").textContent, key = { HP: "hp", MP: "mp", Sanity: "san", Luck: "luck" }[l];
+    if (!key) return;
+    t.insertAdjacentHTML("beforeend", '<div><button data-adj="' + key + '" aria-label="Change ' + l + '">\xB1</button></div>');
+    if (key == "luck" || key == "san") {
+      t.dataset.r = l;
+      t.dataset.v = pc.cur[key];
+      t.classList.add("roll");
+    }
+  });
+  const h = o.querySelector("h2");
+  if (h && mode.edit) {
+    h.insertAdjacentHTML("beforeend", ' <small style="font-size:1rem;color:var(--mute)">\u270E tap to rename</small>');
+    const oldOc = o.querySelector("#oc3");
+    if (oldOc) oldOc.remove();
+    h.insertAdjacentHTML("afterend", '<button id="oc3" style="margin:4px 0 8px">Occupation: ' + esc(pc.occ) + " \u270E</button>");
+  }
+  const ic = (id, sym, lab, on, dis) => '<button id="' + id + '" class="ic' + (on ? " on" : "") + '"' + (dis ? " disabled" : "") + ' aria-label="' + lab + '">' + sym + "<small>" + lab + "</small></button>";
+  o.insertAdjacentHTML("afterbegin", '<div class="bar">' + ic("bk", "\u2039", "Library") + ic("ed", "\u270E", "Edit", mode.edit) + ic("nd", "\u2600", "New day") + ic("es", "\u2713", "Session") + '<span style="flex:1"></span>' + ic("un", "\u21B6", "Undo", false, !H.length) + ic("mn2", "\u22EF", "More") + "</div>");
+};
+snap = function() {
+  H.push(JSON.stringify({ cur: pc.cur, flags: pc.flags, skills: pc.skills, ticks: pc.ticks, dead: !!pc.dead, day: pc.day || 0, weapons: pc.weapons || [], items: pc.items || [], name: pc.name, occ: pc.occ, age: pc.age, luck: pc.luck, chars: pc.chars, hp: pc.hp, mp: pc.mp, san: pc.san, mov: pc.mov, build: pc.build, db: pc.db }));
+  if (H.length > 30) H.shift();
+};
+const attack1 = attack;
+attack = function(i) {
+  const w = pc && pc.weapons && pc.weapons[i];
+  if (w && !mode.edit && !w.jam && !(w.amx && w.am <= 0)) snap();
+  attack1(i);
+};
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (t && pc && !pc.draft && (t.dataset.iq != null || t.dataset.wd != null || t.dataset.wr != null || t.dataset.wj != null)) snap();
+}, true);
+const norm3 = norm;
+norm = function(c) {
+  if (c.bk) {
+    if (!c.notes && Object.keys(c.bk).length) c.notes = Object.entries(c.bk).map(([k, v]) => k + ": " + v).join("\n");
+    delete c.bk;
+  }
+  return norm3(c);
+};
+const bp1 = d100bp;
+d100bp = function(b) {
+  const x = bp1(b);
+  if (mode.bp) {
+    mode.bp = 0;
+    const s = $("#bp");
+    if (s) s.value = "0";
+  }
+  return x;
+};
+const ra3 = rollAnim;
+rollAnim = function(cb, n) {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    dieUp = false;
+    rolling = true;
+    cb();
+    rolling = false;
+    return;
+  }
+  return ra3(cb, n);
+};
+endSess = function() {
+  const ks = Object.keys(pc.ticks);
+  if (!ks.length) {
+    msg("No skills ticked yet. Successful skill rolls tick automatically.");
+    return;
+  }
+  snap();
+  let san = 0;
+  const o = ks.map((k) => {
+    const v = pc.skills[k], x = d(100);
+    if (x > v || x > 95) {
+      const g = d(10);
+      pc.skills[k] = Math.min(99, v + g);
+      let t = k + ": " + x + ", gained " + g + " (now " + pc.skills[k] + ")";
+      if (v < 90 && pc.skills[k] >= 90) {
+        const s = d(6, 2);
+        san += s;
+        t += ", reached 90%: +" + s + " Sanity";
+      }
+      return t;
+    }
+    return k + ": " + x + ", no gain";
+  });
+  if (san) pc.cur.san = Math.min(mx().san, pc.cur.san + san);
+  pc.ticks = {};
+  persist();
+  view();
+  msg("<b>Improvement rolls</b><br>" + o.join("<br>"));
+};
+const BUILTIN = new Set(Object.keys(OCC));
+function saveCustom() {
+  try {
+    const o = {};
+    Object.keys(OCC).forEach((k) => {
+      if (!BUILTIN.has(k)) o[k] = { p: OCC[k].p, cr: OCC[k].cr, sk: OCC[k].sk };
+    });
+    localStorage.setItem("coc7:occ", JSON.stringify(o));
+  } catch (e) {
+  }
+}
+try {
+  const o = JSON.parse(localStorage.getItem("coc7:occ") || "{}");
+  Object.keys(o).forEach((k) => {
+    const v = o[k];
+    if (v && Array.isArray(v.p) && v.p.every((x) => ["EDU", "DEX", "STR", "APP", "POW"].includes(x)) && Array.isArray(v.sk) && !OCC[k]) OCC[k] = { p: v.p, cr: v.cr || [9, 50], sk: v.sk.filter((s) => BASE[s] != null) };
+  });
+  $("#oc").innerHTML = occHtml("", 1);
+} catch (e) {
+}
+try {
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+} catch (e) {
+}
+const LB = "coc7:lastbackup", markBackup = () => {
+  try {
+    localStorage.setItem(LB, String(Date.now()));
+  } catch (e) {
+  }
+};
+let wl = null;
+async function keepAwake() {
+  try {
+    if (navigator.wakeLock && !wl) {
+      wl = await navigator.wakeLock.request("screen");
+      wl.addEventListener("release", () => {
+        wl = null;
+      });
+    }
+  } catch (e) {
+    wl = null;
+  }
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && pc && !pc.draft) keepAwake();
+});
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.id == "mo") saveCustom();
+  if (t.id == "xs" || t.id == "xc") setTimeout(() => {
+    if (/^(Saved|Copied)$/.test(t.textContent) && xl.length >= store().length) markBackup();
+  }, 1500);
+  if (t.id == "rv" && pc) {
+    snap();
+    pc.dead = false;
+    if (pc.cur.hp < 1) pc.cur.hp = 1;
+    ["Dying", "Unconscious"].forEach((f) => {
+      const i = pc.flags.indexOf(f);
+      if (i >= 0) pc.flags.splice(i, 1);
+    });
+    persist();
+    closeM();
+    view();
+    msg(esc(pc.name) + " is back on their feet with 1 HP.");
+  }
+});
+const lib2 = lib;
+lib = function() {
+  lib2();
+  if (wl) {
+    try {
+      wl.release();
+    } catch (e) {
+    }
+    wl = null;
+  }
+  const a = store();
+  let last2 = 0;
+  try {
+    last2 = +localStorage.getItem(LB) || 0;
+  } catch (e) {
+  }
+  const days = last2 ? Math.floor((Date.now() - last2) / 864e5) : 0;
+  document.querySelectorAll("#lib .lib-item").forEach((el) => {
+    const c = a.find((x) => x.id == el.dataset.id), sp = el.firstElementChild;
+    if (!c || !sp) return;
+    const tag = c.dead ? "K.I.A." : c.cur && c.cur.san === 0 ? "COMMITTED" : "";
+    if (tag) {
+      el.classList.add("kia");
+      sp.insertAdjacentHTML("beforeend", '<span class="kia-stamp">' + tag + "</span>");
+    }
+  });
+  if (a.length && (!last2 || days >= 14)) $("#lib").insertAdjacentHTML("afterbegin", '<div class="note-bk"><b>Back up your investigators.</b> ' + (last2 ? "Last backup: " + days + " days ago." : "You have never backed up.") + " Tap <b>Back up</b> above and keep the file somewhere safe.</div>");
+};
+const view9 = view;
+view = function() {
+  view9();
+  if (pc && !pc.draft) keepAwake();
+};
+let lastT = null, lastU = 0;
+d100bp = function(bp) {
+  const u = r(0, 9), T = [];
+  for (let i = 0; i <= Math.abs(bp); i++) T.push(r(0, 9));
+  const xs = T.map((t) => {
+    const x2 = t * 10 + u;
+    return x2 == 0 ? 100 : x2;
+  }), x = bp > 0 ? Math.min(...xs) : bp < 0 ? Math.max(...xs) : xs[0];
+  lastX = x;
+  lastT = T;
+  lastU = u;
+  if (mode.bp) {
+    mode.bp = 0;
+    const s = $("#bp");
+    if (s) s.value = "0";
+  }
+  return x;
+};
+(function() {
+  const ua = navigator.userAgent || "", inapp = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|MicroMessenger|TikTok|Snapchat|Twitter|LinkedInApp/i.test(ua), file = location.protocol == "file:";
+  let ls = true;
+  try {
+    localStorage.setItem("coc7:t", "1");
+    localStorage.removeItem("coc7:t");
+  } catch (e) {
+    ls = false;
+  }
+  if (inapp || file || !ls) {
+    const m = !ls ? "This browser is blocking saved data, so your characters will not be kept." : inapp ? "You are inside another app\u2019s built-in browser (such as Facebook or Messenger). Characters saved here can be erased. Open this page in Chrome, Safari or Firefox instead." : "This page was opened as a local file, so saved characters can disappear if the file is moved or reopened from somewhere else. Use the web link in your normal browser.";
+    document.body.insertAdjacentHTML("afterbegin", '<div class="warn" role="alert">' + m + '<br><button id="wx">Dismiss</button></div>');
+  }
+})();
+document.body.addEventListener("click", (e) => {
+  if (e.target.id == "wx") {
+    const w = e.target.closest(".warn");
+    if (w) w.remove();
+  }
+});
+const APP_VERSION = "1.0.0", APP_BUILD = "2026-11-25";
+const readText = (f) => new Promise((ok, no) => {
+  const rd = new FileReader();
+  rd.onload = () => ok(rd.result);
+  rd.onerror = () => no(rd.error);
+  rd.readAsText(f);
+});
+async function saveFile(name, text) {
+  try {
+    const f = new File([text], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title: name });
+      return "ok";
+    }
+  } catch (e) {
+    if (e && e.name == "AbortError") return "cancel";
+  }
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 1500);
+    return "ok";
+  } catch (e) {
+    return "fail";
+  }
+}
+function aboutMod() {
+  modal('<p><b>The Investigator\u2019s Dossier</b><br><small style="color:var(--mute)">Version ' + APP_VERSION + " \xB7 build " + APP_BUILD + '</small></p><p class="meta">An unofficial fan-made character keeper for Call of Cthulhu 7th Edition.</p><ul class="about"><li><b>Generator:</b> roll a random investigator or build one by hand. Tap any value to change it before saving.</li><li><b>Library:</b> tap a character to play. Back up from here.</li><li><b>Rolling:</b> tap a skill or characteristic. The Dice dropdown adds bonus or penalty dice. Tap the Luck or Sanity tile to roll against it.</li><li><b>HP, MP, Sanity, Luck:</b> use the \xB1 button and enter the total change. The rules apply to the whole amount.</li><li><b>Top bar:</b> \u270E edit everything, \u2600 new day, \u2713 end of session improvement rolls, \u21B6 undo, \u22EF heal, export, revive.</li></ul><p><b>Saving.</b> Characters live only in this browser on this device. Back up regularly, and do not open the app from inside Facebook or Messenger, which can erase saved data.</p><p><b>Install.</b> iPhone: open in Safari, tap Share, then Add to Home Screen. Android: open in Chrome or Firefox, tap the menu, then Install app or Add to Home screen.</p><p class="meta">Call of Cthulhu is a trademark of Chaosium Inc. This tool is not affiliated with or endorsed by Chaosium. Rules are summarised from memory, so check your rulebook.</p><div class="row" style="margin:0"><button id="rl">Reload app</button><button id="mx0" class="pri">Close</button></div>');
+}
+$("nav").insertAdjacentHTML("beforeend", '<button id="tA">About</button>');
+$("#tA").onclick = aboutMod;
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.id == "ab2") aboutMod();
+  if (t.id == "rl") location.reload();
+});
+window.__cocOk = true;
+
+</script>
+<script>
+(function(){
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+function chk(){fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.v||j.v===APP_VERSION||document.getElementById('upd'))return;
+var d=document.createElement('div');d.id='upd';d.setAttribute('style','position:fixed;left:10px;right:10px;bottom:10px;z-index:99998;background:#2b5646;color:#fff;padding:12px;border-radius:8px;font:16px/1.4 sans-serif;display:flex;gap:10px;align-items:center');
+d.innerHTML='<span style="flex:1">A new version ('+j.v+') is available. Your characters are not affected.</span><button id="updb" style="padding:8px 14px">Update</button>';document.body.appendChild(d);
+document.getElementById('updb').onclick=function(){var p=window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):Promise.resolve();
+p.then(function(){return navigator.serviceWorker?navigator.serviceWorker.getRegistrations():[]}).then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){location.reload()})}
+}).catch(function(){})}
+setTimeout(chk,3000);document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});
+})();
+</script>
+<script>
+(function(){if(window.__cocOk)return;var d=document.createElement('div');d.setAttribute('style','position:fixed;left:10px;right:10px;top:10px;z-index:99999;background:#7a1d16;color:#fff;padding:14px;border-radius:6px;font:16px/1.4 sans-serif');
+d.innerHTML='<b>The app could not start.</b><br>Your browser may be too old or is blocking something. Please update Firefox, Chrome or Safari, or open this page in another browser.<br><small>'+(window.__cocErr||'no details')+'</small>';document.body.appendChild(d)})();
+</script>
+</body>
+</html>
